@@ -1,0 +1,368 @@
+{
+  "title": "Backend Development",
+  "description": "Learn to build production-grade server-side applications with Node.js and Express. This track covers databases (SQL and NoSQL), authentication and security, API design, and real-time systems with caching and background jobs. By the end you can design, secure, document, and test a complete REST or GraphQL API.",
+  "icon": "server",
+  "order": 3,
+  "stages": [
+    {
+      "title": "Node.js",
+      "description": "Understand the JavaScript runtime that powers modern backends. Learn how the event loop delivers non-blocking I/O, how to manage dependencies with npm, use the core standard library, and package logic into runnable CLI tools.",
+      "order": 1,
+      "topics": [
+        {
+          "title": "Runtime & event loop",
+          "description": "Node.js runs JavaScript outside the browser on the V8 engine and libuv. Its single-threaded, non-blocking event loop lets one process handle thousands of concurrent I/O operations without a thread per request. Understanding the loop's phases is essential for writing code that never blocks.",
+          "content": "## The event loop\n\nNode is single-threaded for your JS but offloads I/O to libuv's thread pool and the OS.\n\n- **Phases**: timers -> pending callbacks -> poll -> check -> close callbacks.\n- `process.nextTick()` and Promise microtasks run *between* phases, before the next macrotask.\n- `setImmediate()` fires in the check phase; `setTimeout(fn, 0)` in the timers phase.\n\n```js\nconsole.log('1');\nsetTimeout(() => console.log('3'), 0);\nPromise.resolve().then(() => console.log('2'));\n// prints 1, 2, 3\n```\n\n**Pitfall**: CPU-heavy synchronous work (big loops, sync crypto) blocks the loop and stalls every request. Offload to worker threads or break work into chunks.",
+          "resources": [
+            { "label": "Node.js: The event loop", "url": "https://nodejs.org/en/learn/asynchronous-work/event-loop-timers-and-nexttick" },
+            { "label": "Node.js Docs", "url": "https://nodejs.org/docs/latest/api/" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 1
+        },
+        {
+          "title": "npm & package.json",
+          "description": "npm is the default package manager and registry for Node. The package.json file declares your project's metadata, dependencies, and scripts, while package-lock.json pins exact versions for reproducible installs. Semantic versioning ranges control which updates you accept.",
+          "content": "## Managing dependencies\n\n`package.json` is the manifest for your project.\n\n```json\n{\n  \"name\": \"my-api\",\n  \"scripts\": { \"start\": \"node index.js\", \"dev\": \"node --watch index.js\" },\n  \"dependencies\": { \"express\": \"^4.19.0\" },\n  \"devDependencies\": { \"jest\": \"^29.0.0\" }\n}\n```\n\n- **semver ranges**: `^4.19.0` allows minor/patch, `~4.19.0` allows patch only, `4.19.0` is exact.\n- `dependencies` ship to production; `devDependencies` are build/test only.\n- Commit `package-lock.json` so everyone installs identical trees; use `npm ci` in CI.\n\n**Pitfall**: never edit files inside `node_modules`; it is disposable and regenerated on install.",
+          "resources": [
+            { "label": "npm docs: package.json", "url": "https://docs.npmjs.com/cli/v10/configuring-npm/package-json" },
+            { "label": "About semantic versioning", "url": "https://docs.npmjs.com/about-semantic-versioning" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 2
+        },
+        {
+          "title": "Core modules",
+          "description": "Node ships a rich standard library available without installing anything. Modules like fs, path, http, os, events, and crypto cover filesystem access, networking, and more. Most expose both callback and Promise-based APIs, plus streams for large data.",
+          "content": "## The standard library\n\nImport built-ins with the `node:` prefix to be explicit.\n\n```js\nimport { readFile } from 'node:fs/promises';\nimport path from 'node:path';\n\nconst file = path.join(process.cwd(), 'data.txt');\nconst text = await readFile(file, 'utf8');\n```\n\n- **fs**: prefer `fs/promises`; use streams (`createReadStream`) for large files.\n- **path**: build cross-platform paths; never concatenate with `/`.\n- **events**: `EventEmitter` powers much of Node's async design.\n- **http**: the raw server behind frameworks like Express.\n\n**Pitfall**: reading a huge file with `readFile` loads it all into memory; stream it instead.",
+          "resources": [
+            { "label": "Node.js core API reference", "url": "https://nodejs.org/docs/latest/api/" },
+            { "label": "Node.js: Working with files", "url": "https://nodejs.org/en/learn/manipulating-files/reading-files-with-nodejs" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 3
+        },
+        {
+          "title": "Building CLI tools",
+          "description": "Node is excellent for command-line utilities. You read arguments from process.argv, structure commands, print help, and set an exit code to signal success or failure. Adding a shebang and a bin entry lets users run your tool by name.",
+          "content": "## From script to CLI\n\nStart the entry file with a shebang and parse arguments.\n\n```js\n#!/usr/bin/env node\nconst [,, cmd, ...args] = process.argv;\nif (cmd === 'greet') console.log(`Hello, ${args[0] ?? 'world'}!`);\nelse { console.error('Unknown command'); process.exit(1); }\n```\n\n- Expose it via `\"bin\": { \"mytool\": \"index.js\" }` in package.json.\n- Use `process.exit(0)` for success, non-zero for errors so scripts can chain with `&&`.\n- Libraries like `commander` or `yargs` handle flags, subcommands, and help for you.\n\n**Pitfall**: forgetting the shebang or the executable bit makes the installed binary fail to run.",
+          "resources": [
+            { "label": "Node.js: Command line", "url": "https://nodejs.org/en/learn/command-line/accept-input-from-the-command-line-in-nodejs" },
+            { "label": "MDN: JavaScript guide", "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide" }
+          ],
+          "liveSessionLink": "",
+          "assignment": {
+            "description": "Build a Node CLI tool (for example a to-do manager or a word counter) that accepts subcommands and flags via process.argv, prints help, and sets proper exit codes. Publish the code to a GitHub repo with a README showing usage.",
+            "acceptedTypes": ["github_link"]
+          },
+          "order": 4
+        }
+      ]
+    },
+    {
+      "title": "Express.js",
+      "description": "Express is the most widely used web framework for Node. Learn to define routes, compose middleware, understand the request/response lifecycle, handle errors centrally, and accept file uploads.",
+      "order": 2,
+      "topics": [
+        {
+          "title": "Routing & middleware",
+          "description": "Express maps HTTP methods and URL paths to handler functions called routes. Middleware are functions that run in order on each request and can read or modify req and res, then call next() to continue. This chain is the core mental model of Express.",
+          "content": "## Routes and the middleware chain\n\nMiddleware run top to bottom until one sends a response.\n\n```js\nconst express = require('express');\nconst app = express();\n\napp.use(express.json());            // parses JSON body\napp.use((req, res, next) => { console.log(req.method, req.url); next(); });\n\napp.get('/users/:id', (req, res) => {\n  res.json({ id: req.params.id });\n});\n\napp.listen(3000);\n```\n\n- `req.params`, `req.query`, `req.body` carry incoming data.\n- Order matters: register body parsers and loggers before routes.\n- Use `express.Router()` to split routes into modules.\n\n**Pitfall**: forgetting `next()` (or a response) leaves the request hanging forever.",
+          "resources": [
+            { "label": "Express: Routing guide", "url": "https://expressjs.com/en/guide/routing.html" },
+            { "label": "Express: Using middleware", "url": "https://expressjs.com/en/guide/using-middleware.html" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 1
+        },
+        {
+          "title": "Request/response lifecycle",
+          "description": "Every request flows through Express in a predictable sequence: parsing, matched middleware, the route handler, and finally a response. Knowing the req and res objects and how a response ends helps you avoid double-sends and leaks.",
+          "content": "## From request to response\n\n1. Server receives the HTTP request and builds `req`/`res`.\n2. Global middleware run in registration order.\n3. The first matching route handler runs.\n4. You end the cycle with `res.send`, `res.json`, `res.end`, or `res.redirect`.\n\n```js\napp.get('/health', (req, res) => {\n  res.status(200).json({ ok: true });\n});\n```\n\n- Set status *before* sending: `res.status(201).json(...)`.\n- Headers must be set before the body; setting them after throws `ERR_HTTP_HEADERS_SENT`.\n- A response can only be sent once per request.\n\n**Pitfall**: calling `res.json()` twice (e.g. in a callback and after) crashes with a headers-already-sent error.",
+          "resources": [
+            { "label": "Express: Response API", "url": "https://expressjs.com/en/4x/api.html#res" },
+            { "label": "Express: Request API", "url": "https://expressjs.com/en/4x/api.html#req" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 2
+        },
+        {
+          "title": "Error handling middleware",
+          "description": "Express recognizes error-handling middleware by its four arguments (err, req, res, next). Centralizing error handling keeps route code clean and guarantees consistent error responses. In async handlers you must forward errors to next() or use a wrapper.",
+          "content": "## Centralized error handling\n\nAn error handler has four parameters and is registered last.\n\n```js\napp.get('/thing', async (req, res, next) => {\n  try {\n    const t = await findThing();\n    if (!t) { const e = new Error('Not found'); e.status = 404; throw e; }\n    res.json(t);\n  } catch (err) { next(err); }\n});\n\napp.use((err, req, res, next) => {\n  res.status(err.status || 500).json({ error: err.message });\n});\n```\n\n- Any value passed to `next(err)` skips normal middleware and jumps here.\n- Keep the handler last so it catches errors from everything above.\n\n**Pitfall**: throwing inside an async handler without try/catch does *not* reach Express automatically before v5; forward with `next(err)` or use `express-async-errors`.",
+          "resources": [
+            { "label": "Express: Error handling", "url": "https://expressjs.com/en/guide/error-handling.html" },
+            { "label": "MDN: HTTP status codes", "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Status" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 3
+        },
+        {
+          "title": "File uploads (multer)",
+          "description": "HTML forms and clients send files as multipart/form-data, which Express does not parse by default. Multer is the standard middleware for handling multipart uploads, exposing files on req.file or req.files. You control storage, limits, and validation.",
+          "content": "## Handling uploads with multer\n\nMulter parses `multipart/form-data` and writes files to disk or memory.\n\n```js\nconst multer = require('multer');\nconst upload = multer({\n  dest: 'uploads/',\n  limits: { fileSize: 2 * 1024 * 1024 }, // 2 MB\n  fileFilter: (req, file, cb) => cb(null, file.mimetype.startsWith('image/'))\n});\n\napp.post('/avatar', upload.single('avatar'), (req, res) => {\n  res.json({ file: req.file.filename });\n});\n```\n\n- `upload.single`, `upload.array`, and `upload.fields` cover common cases.\n- Always set `limits` and a `fileFilter` to reject oversized or wrong-type files.\n\n**Pitfall**: trusting the client-supplied filename or mimetype; sanitize names and validate content server-side to avoid path traversal and malicious uploads.",
+          "resources": [
+            { "label": "Multer README", "url": "https://github.com/expressjs/multer" },
+            { "label": "MDN: Sending form data", "url": "https://developer.mozilla.org/en-US/docs/Learn/Forms/Sending_and_retrieving_form_data" }
+          ],
+          "liveSessionLink": "",
+          "assignment": {
+            "description": "Build an Express API with at least four routes that uses centralized error-handling middleware and a multer-backed file upload endpoint with size and type limits. Push it to GitHub with instructions to run and test it.",
+            "acceptedTypes": ["github_link"]
+          },
+          "order": 4
+        }
+      ]
+    },
+    {
+      "title": "Databases",
+      "description": "Backends need durable storage. Learn relational fundamentals with PostgreSQL, document modeling with MongoDB, schema design and relationships with Mongoose, and type-safe database access with Prisma.",
+      "order": 3,
+      "topics": [
+        {
+          "title": "SQL fundamentals (PostgreSQL)",
+          "description": "Relational databases store data in tables with defined columns and enforced relationships. SQL is the query language for creating schemas, inserting rows, and reading data with filters, joins, and aggregates. PostgreSQL is a powerful, standards-compliant open-source engine.",
+          "content": "## Relational basics with SQL\n\nTables have typed columns; keys link them together.\n\n```sql\nCREATE TABLE users (\n  id SERIAL PRIMARY KEY,\n  email TEXT UNIQUE NOT NULL,\n  created_at TIMESTAMPTZ DEFAULT now()\n);\n\nSELECT u.email, COUNT(o.id) AS orders\nFROM users u\nLEFT JOIN orders o ON o.user_id = u.id\nGROUP BY u.email;\n```\n\n- **Constraints** (PRIMARY KEY, UNIQUE, FOREIGN KEY, NOT NULL) protect data integrity.\n- **Joins** combine rows across tables; **GROUP BY** powers aggregates.\n- Add **indexes** on columns you filter or join on frequently.\n\n**Pitfall**: never build queries by string-concatenating user input; use parameterized queries to prevent SQL injection.",
+          "resources": [
+            { "label": "PostgreSQL: SQL tutorial", "url": "https://www.postgresql.org/docs/current/tutorial-sql.html" },
+            { "label": "PostgreSQL documentation", "url": "https://www.postgresql.org/docs/current/" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 1
+        },
+        {
+          "title": "NoSQL fundamentals (MongoDB)",
+          "description": "MongoDB stores flexible, schema-less documents in BSON, grouped into collections. It suits data that is hierarchical or evolves quickly, and scales horizontally. You query with a rich document-based API instead of SQL.",
+          "content": "## Documents and collections\n\nMongoDB stores JSON-like documents; fields can vary per document.\n\n```js\ndb.users.insertOne({ email: 'a@x.com', roles: ['user'], profile: { city: 'NYC' } });\n\ndb.users.find({ 'profile.city': 'NYC', roles: 'user' })\n  .sort({ email: 1 }).limit(10);\n```\n\n- **Embedding** nests related data in one document (fast reads); **referencing** stores an id to another document (avoids duplication).\n- Query operators: `$gt`, `$in`, `$regex`, `$exists`.\n- Add indexes to fields you query; unindexed queries scan the whole collection.\n\n**Pitfall**: unbounded arrays (embedding thousands of items) hit the 16 MB document limit and slow updates; reference instead.",
+          "resources": [
+            { "label": "MongoDB manual", "url": "https://www.mongodb.com/docs/manual/" },
+            { "label": "MongoDB: CRUD operations", "url": "https://www.mongodb.com/docs/manual/crud/" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 2
+        },
+        {
+          "title": "Mongoose schemas & relationships",
+          "description": "Mongoose adds structure to MongoDB with schemas, validation, and typed models. It supports relationships via referenced ObjectIds with populate, or embedded subdocuments. Middleware hooks and virtuals let you add behavior to models.",
+          "content": "## Modeling with Mongoose\n\nDefine a schema, then compile it into a model.\n\n```js\nconst { Schema, model, Types } = require('mongoose');\n\nconst postSchema = new Schema({\n  title: { type: String, required: true, trim: true },\n  author: { type: Types.ObjectId, ref: 'User' }\n}, { timestamps: true });\n\nconst Post = model('Post', postSchema);\nawait Post.find().populate('author');\n```\n\n- Schemas enforce types, `required`, `default`, and custom validators.\n- `ref` + `.populate()` resolve referenced documents (a join-like read).\n- Hooks like `pre('save')` add logic (e.g. hashing) before writes.\n\n**Pitfall**: over-populating deep relationships in a loop causes many round trips; select only needed fields and batch queries.",
+          "resources": [
+            { "label": "Mongoose docs", "url": "https://mongoosejs.com/docs/" },
+            { "label": "Mongoose: Populate", "url": "https://mongoosejs.com/docs/populate.html" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 3
+        },
+        {
+          "title": "Prisma ORM basics",
+          "description": "Prisma is a modern, type-safe ORM for SQL databases. You define your data model in a schema file, and Prisma generates a fully typed client plus migrations. Queries are auto-completed and checked at compile time, reducing runtime errors.",
+          "content": "## Type-safe data access with Prisma\n\nModel your data in `schema.prisma`, then generate the client.\n\n```prisma\nmodel User {\n  id    Int     @id @default(autoincrement())\n  email String  @unique\n  posts Post[]\n}\nmodel Post {\n  id       Int  @id @default(autoincrement())\n  authorId Int\n  author   User @relation(fields: [authorId], references: [id])\n}\n```\n\n```js\nconst user = await prisma.user.create({\n  data: { email: 'a@x.com', posts: { create: { } } },\n  include: { posts: true }\n});\n```\n\n- `prisma migrate dev` versions schema changes as SQL migrations.\n- Relations, `include`, and `select` are fully typed.\n\n**Pitfall**: querying inside loops causes N+1 problems; use `include` or a single `findMany` with relations instead.",
+          "resources": [
+            { "label": "Prisma docs", "url": "https://www.prisma.io/docs" },
+            { "label": "Prisma: Get started", "url": "https://www.prisma.io/docs/getting-started" }
+          ],
+          "liveSessionLink": "",
+          "assignment": {
+            "description": "Design a small relational schema (for example users, posts, and comments) and implement it with either Prisma or Mongoose, including at least one relationship and seed data. Provide CRUD queries and push the project to GitHub.",
+            "acceptedTypes": ["github_link"]
+          },
+          "order": 4
+        }
+      ]
+    },
+    {
+      "title": "Auth & Security",
+      "description": "Protecting users and data is non-negotiable. Learn to hash passwords, issue and verify JWTs, delegate login with OAuth2, enforce role-based access, and harden your API with rate limiting, secure headers, and CORS.",
+      "order": 4,
+      "topics": [
+        {
+          "title": "Password hashing",
+          "description": "Passwords must never be stored in plaintext or with fast hashes like MD5. Use a slow, salted adaptive hash such as bcrypt or argon2 so brute-forcing stolen hashes is expensive. Each password gets a unique salt automatically.",
+          "content": "## Storing passwords safely\n\nUse an adaptive hash designed for passwords, never a general-purpose one.\n\n```js\nconst bcrypt = require('bcrypt');\nconst hash = await bcrypt.hash(plainPassword, 12); // 12 = cost factor\n// on login:\nconst ok = await bcrypt.compare(plainPassword, hash);\n```\n\n- The **salt** is generated per-password and stored inside the hash string.\n- The **cost factor** slows hashing; raise it as hardware improves.\n- Never log or return the hash; compare on the server only.\n\n**Pitfall**: using `===` to compare, or reusing a global salt, defeats the protection. Also avoid MD5/SHA-1, which are far too fast for passwords.",
+          "resources": [
+            { "label": "OWASP: Password storage cheat sheet", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html" },
+            { "label": "bcrypt package", "url": "https://www.npmjs.com/package/bcrypt" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 1
+        },
+        {
+          "title": "JWT auth",
+          "description": "JSON Web Tokens are signed, self-contained credentials passed with each request, typically in the Authorization header. The server verifies the signature to trust the claims without a session store. Short-lived access tokens plus refresh tokens balance security and convenience.",
+          "content": "## Stateless auth with JWT\n\nA JWT has three parts: header, payload (claims), and signature.\n\n```js\nconst jwt = require('jsonwebtoken');\nconst token = jwt.sign({ sub: user.id, role: user.role }, process.env.SECRET, { expiresIn: '15m' });\n\n// middleware\nconst payload = jwt.verify(token, process.env.SECRET);\nreq.user = payload;\n```\n\n- Send it as `Authorization: Bearer <token>`.\n- Keep access tokens short-lived; use a longer refresh token to renew.\n- Verify the signature *and* expiry on every protected request.\n\n**Pitfall**: JWTs are signed, not encrypted, so never put secrets in the payload. You cannot instantly revoke a stateless token, so keep lifetimes short.",
+          "resources": [
+            { "label": "jwt.io: Introduction", "url": "https://jwt.io/introduction" },
+            { "label": "jsonwebtoken package", "url": "https://www.npmjs.com/package/jsonwebtoken" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 2
+        },
+        {
+          "title": "OAuth2 basics",
+          "description": "OAuth2 lets users grant your app limited access to their account on another service (Google, GitHub) without sharing their password. The authorization code flow redirects the user to the provider, then exchanges a code for tokens. It separates authentication from authorization.",
+          "content": "## Delegated access with OAuth2\n\nThe **authorization code flow** is the standard for web apps.\n\n1. Redirect the user to the provider's authorize URL with your `client_id`, `redirect_uri`, and `scope`.\n2. User approves; provider redirects back with a short `code`.\n3. Your server exchanges the code (plus `client_secret`) for an access token.\n4. Use the token to call the provider's API.\n\n- **Scopes** limit what the token can do.\n- Use a `state` parameter to prevent CSRF on the callback.\n- Libraries like Passport.js implement provider strategies for you.\n\n**Pitfall**: never expose the `client_secret` in frontend code; the token exchange must happen server-side.",
+          "resources": [
+            { "label": "OAuth 2.0 overview", "url": "https://oauth.net/2/" },
+            { "label": "Passport.js docs", "url": "https://www.passportjs.org/docs/" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 3
+        },
+        {
+          "title": "Role-based access control",
+          "description": "RBAC restricts what a user can do based on their assigned role, such as admin, editor, or viewer. You attach the role to the authenticated user and check it in middleware before allowing an action. This keeps authorization logic centralized and consistent.",
+          "content": "## Authorizing by role\n\nAfter authentication, gate routes on the user's role.\n\n```js\nfunction requireRole(...roles) {\n  return (req, res, next) => {\n    if (!roles.includes(req.user.role))\n      return res.status(403).json({ error: 'Forbidden' });\n    next();\n  };\n}\n\napp.delete('/users/:id', authenticate, requireRole('admin'), handler);\n```\n\n- **401 Unauthorized** = not logged in; **403 Forbidden** = logged in but not allowed.\n- Keep the role in the verified token or reload it from the DB per request.\n- For fine-grained needs, model permissions instead of only roles.\n\n**Pitfall**: enforcing roles only in the UI; always check on the server, since clients can be bypassed.",
+          "resources": [
+            { "label": "MDN: HTTP 403 Forbidden", "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/403" },
+            { "label": "OWASP: Authorization cheat sheet", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 4
+        },
+        {
+          "title": "Rate limiting, Helmet, CORS",
+          "description": "Production APIs need baseline hardening. Rate limiting throttles abusive clients, Helmet sets secure HTTP headers, and CORS controls which browser origins may call your API. Together they reduce common attack surfaces with minimal code.",
+          "content": "## Hardening the API\n\nCombine a few middleware to cover the basics.\n\n```js\nconst helmet = require('helmet');\nconst rateLimit = require('express-rate-limit');\nconst cors = require('cors');\n\napp.use(helmet());\napp.use(cors({ origin: 'https://myapp.com' }));\napp.use(rateLimit({ windowMs: 60_000, max: 100 })); // 100 req/min/IP\n```\n\n- **Helmet** sets headers like `Content-Security-Policy` and `X-Frame-Options`.\n- **CORS** must list allowed origins; avoid `origin: '*'` with credentials.\n- **Rate limiting** protects login and expensive endpoints from abuse.\n\n**Pitfall**: enabling CORS with a wildcard and `credentials: true` is invalid and insecure; specify exact origins.",
+          "resources": [
+            { "label": "Helmet docs", "url": "https://helmetjs.github.io/" },
+            { "label": "MDN: CORS", "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS" }
+          ],
+          "liveSessionLink": "",
+          "assignment": {
+            "description": "Build an authentication system with bcrypt password hashing, JWT login, and role-based route protection, then harden it with Helmet, CORS, and rate limiting. Push the project to GitHub with example requests for each role.",
+            "acceptedTypes": ["github_link"]
+          },
+          "order": 5
+        }
+      ]
+    },
+    {
+      "title": "API Design",
+      "description": "A good API is predictable, evolvable, and well documented. Learn REST conventions, safe evolution through versioning and pagination, an introduction to GraphQL, and how to document endpoints with OpenAPI.",
+      "order": 5,
+      "topics": [
+        {
+          "title": "REST best practices",
+          "description": "REST models your domain as resources addressed by URLs and manipulated with HTTP methods. Consistent naming, correct status codes, and statelessness make an API intuitive to consume. Predictability is the goal.",
+          "content": "## RESTful conventions\n\nUse nouns for resources and HTTP verbs for actions.\n\n```\nGET    /articles         list\nPOST   /articles         create\nGET    /articles/42      read one\nPATCH  /articles/42      partial update\nDELETE /articles/42      remove\n```\n\n- Use plural nouns, not verbs (`/articles`, not `/getArticles`).\n- Return correct status codes: 200, 201 (created), 204 (no content), 400, 404, 409.\n- Keep it **stateless**; each request carries its own auth.\n- Nest sub-resources sensibly: `/articles/42/comments`.\n\n**Pitfall**: returning 200 with an error body hides failures from clients and tooling; use the status line to signal outcome.",
+          "resources": [
+            { "label": "MDN: HTTP methods", "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods" },
+            { "label": "MDN: HTTP response status codes", "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Status" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 1
+        },
+        {
+          "title": "Versioning & pagination",
+          "description": "APIs change over time, so versioning lets you evolve without breaking existing clients. Pagination keeps list responses bounded and fast as data grows. Offset and cursor pagination each have trade-offs.",
+          "content": "## Evolving and scaling responses\n\n**Versioning** isolates breaking changes.\n\n```\nGET /v1/articles   ->  stable contract\nGET /v2/articles   ->  new shape\n```\n\n**Pagination** bounds large lists:\n\n```\nGET /articles?limit=20&offset=40      (offset-based)\nGET /articles?limit=20&cursor=abc123  (cursor-based)\n```\n\n- **Offset** is simple but drifts when rows are inserted/deleted mid-scroll.\n- **Cursor** (keyset) is stable and faster on large tables.\n- Return metadata: total count or a `nextCursor`.\n\n**Pitfall**: returning unbounded lists with no default limit; always cap page size to protect the server.",
+          "resources": [
+            { "label": "MDN: HTTP headers", "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers" },
+            { "label": "Express: Routing (route params)", "url": "https://expressjs.com/en/guide/routing.html" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 2
+        },
+        {
+          "title": "GraphQL fundamentals",
+          "description": "GraphQL is a query language for APIs where clients request exactly the fields they need from a single endpoint. A typed schema defines queries, mutations, and their shapes, and resolvers fetch the data. It reduces over- and under-fetching common with REST.",
+          "content": "## Querying with GraphQL\n\nOne endpoint, a typed schema, and client-specified fields.\n\n```graphql\ntype User { id: ID!, name: String!, posts: [Post!]! }\ntype Query { user(id: ID!): User }\n```\n\n```graphql\nquery { user(id: \"1\") { name posts { title } } }\n```\n\n- **Queries** read, **mutations** write, **subscriptions** stream updates.\n- **Resolvers** map each field to a data source.\n- Clients avoid over-fetching by naming only the fields they want.\n\n**Pitfall**: naive resolvers cause N+1 database calls; batch with DataLoader. Deeply nested queries can be expensive, so add depth/complexity limits.",
+          "resources": [
+            { "label": "GraphQL: Learn", "url": "https://graphql.org/learn/" },
+            { "label": "GraphQL specification site", "url": "https://graphql.org/" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 3
+        },
+        {
+          "title": "API documentation (Swagger/OpenAPI)",
+          "description": "OpenAPI is a standard, machine-readable format for describing REST APIs. From an OpenAPI spec, tools like Swagger UI generate interactive docs and clients can auto-generate SDKs. Good docs make an API adoptable.",
+          "content": "## Documenting with OpenAPI\n\nDescribe endpoints, parameters, and responses in a spec (YAML/JSON).\n\n```yaml\npaths:\n  /articles/{id}:\n    get:\n      parameters:\n        - name: id\n          in: path\n          required: true\n          schema: { type: integer }\n      responses:\n        '200': { description: An article }\n```\n\n- **Swagger UI** renders the spec as an interactive, try-it-out page.\n- Keep the spec close to code; libraries like `swagger-jsdoc` build it from annotations.\n- The spec doubles as a contract for client codegen and testing.\n\n**Pitfall**: hand-written docs drift from the real API; generate or validate the spec against the implementation.",
+          "resources": [
+            { "label": "OpenAPI specification", "url": "https://swagger.io/specification/" },
+            { "label": "Swagger tools", "url": "https://swagger.io/tools/" }
+          ],
+          "liveSessionLink": "",
+          "assignment": {
+            "description": "Design and document a RESTful API with proper status codes, versioning, and paginated list endpoints, and publish interactive docs via an OpenAPI/Swagger spec. Submit the GitHub repo or a written design document.",
+            "acceptedTypes": ["github_link", "other_link"]
+          },
+          "order": 4
+        }
+      ]
+    },
+    {
+      "title": "Real-time & Performance",
+      "description": "Modern backends do more than request/response. Learn real-time communication with WebSockets, speed up reads with Redis caching, run heavy work off the request path with background job queues, and verify it all with automated tests.",
+      "order": 6,
+      "topics": [
+        {
+          "title": "WebSockets with Socket.io",
+          "description": "WebSockets keep a persistent, bidirectional connection open between client and server, ideal for chat, notifications, and live dashboards. Socket.io wraps WebSockets with rooms, automatic reconnection, and fallbacks. Communication is event-based rather than request/response.",
+          "content": "## Real-time with Socket.io\n\nServers and clients emit and listen for named events over a live connection.\n\n```js\nconst { Server } = require('socket.io');\nconst io = new Server(httpServer, { cors: { origin: '*' } });\n\nio.on('connection', (socket) => {\n  socket.join('room-1');\n  socket.on('message', (msg) => io.to('room-1').emit('message', msg));\n});\n```\n\n- **Rooms** group sockets for targeted broadcasts.\n- `socket.emit` (one client), `io.to(room).emit` (a group), `io.emit` (everyone).\n- Handles reconnection and transport fallback automatically.\n\n**Pitfall**: trusting client events without auth/validation; verify the user on connection and validate every payload.",
+          "resources": [
+            { "label": "Socket.io docs", "url": "https://socket.io/docs/v4/" },
+            { "label": "MDN: WebSockets API", "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 1
+        },
+        {
+          "title": "Redis caching",
+          "description": "Redis is an in-memory data store often used as a cache in front of a slower database. Caching frequent reads dramatically cuts latency and load, with a TTL to keep data fresh. The classic pattern is cache-aside.",
+          "content": "## Speeding up reads with Redis\n\nThe **cache-aside** pattern checks the cache first, then the database.\n\n```js\nasync function getUser(id) {\n  const cached = await redis.get(`user:${id}`);\n  if (cached) return JSON.parse(cached);\n  const user = await db.getUser(id);\n  await redis.set(`user:${id}`, JSON.stringify(user), 'EX', 300); // 5 min TTL\n  return user;\n}\n```\n\n- Always set a **TTL** so stale data expires.\n- **Invalidate** the key on writes to avoid serving old data.\n- Redis also does rate-limit counters, sessions, and pub/sub.\n\n**Pitfall**: caching without invalidation serves stale results; and a **cache stampede** on expiry can hammer the DB, so consider locks or jittered TTLs.",
+          "resources": [
+            { "label": "Redis docs", "url": "https://redis.io/docs/latest/" },
+            { "label": "Redis: Caching patterns", "url": "https://redis.io/docs/latest/develop/use/patterns/" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 2
+        },
+        {
+          "title": "Background jobs & queues (BullMQ)",
+          "description": "Slow or unreliable work like sending email, processing images, or calling third-party APIs should not block the HTTP response. A job queue lets you enqueue work and process it asynchronously with retries. BullMQ is a robust Redis-backed queue for Node.",
+          "content": "## Offloading work with BullMQ\n\nProducers add jobs; separate workers process them.\n\n```js\nconst { Queue, Worker } = require('bullmq');\nconst emails = new Queue('emails', { connection });\n\nawait emails.add('welcome', { to: user.email });\n\nnew Worker('emails', async (job) => {\n  await sendEmail(job.data.to);\n}, { connection });\n```\n\n- Jobs run **outside** the request, so the API responds immediately.\n- Configure **retries** with backoff for transient failures.\n- Scale by running more worker processes.\n\n**Pitfall**: jobs must be **idempotent**, because retries can run the same job more than once; guard against duplicate side effects.",
+          "resources": [
+            { "label": "BullMQ docs", "url": "https://docs.bullmq.io/" },
+            { "label": "Redis docs", "url": "https://redis.io/docs/latest/" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 3
+        },
+        {
+          "title": "Testing with Jest & Supertest",
+          "description": "Automated tests catch regressions and document expected behavior. Jest is a batteries-included test runner and assertion library, while Supertest drives HTTP requests against your Express app without a real network. Together they cover unit and integration tests.",
+          "content": "## Testing an Express API\n\nJest runs tests; Supertest exercises your routes in-process.\n\n```js\nconst request = require('supertest');\nconst app = require('../app');\n\ntest('GET /health returns ok', async () => {\n  const res = await request(app).get('/health');\n  expect(res.status).toBe(200);\n  expect(res.body).toEqual({ ok: true });\n});\n```\n\n- **Unit tests** check pure functions; **integration tests** hit real routes.\n- Use `beforeEach`/`afterEach` to set up and clean state.\n- Mock external services so tests are fast and deterministic.\n\n**Pitfall**: tests that depend on shared state or run order become flaky; isolate each test and reset data between runs.",
+          "resources": [
+            { "label": "Jest docs", "url": "https://jestjs.io/docs/getting-started" },
+            { "label": "Supertest README", "url": "https://github.com/ladjs/supertest" }
+          ],
+          "liveSessionLink": "",
+          "assignment": {
+            "description": "Add a real-time or performance feature (Socket.io chat, Redis cache, or a BullMQ job queue) to an Express app and cover it with Jest and Supertest tests. Push the project to GitHub with instructions to run the test suite.",
+            "acceptedTypes": ["github_link"]
+          },
+          "order": 4
+        }
+      ]
+    }
+  ]
+}

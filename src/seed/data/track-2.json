@@ -1,0 +1,402 @@
+{
+  "title": "Frontend Development",
+  "description": "Learn to build modern, responsive user interfaces from the ground up. This track takes you from HTML, CSS, and JavaScript fundamentals through TypeScript, React, and Next.js, and finishes with state management, styling systems, and mobile app development using Expo and React Native.",
+  "icon": "web",
+  "order": 2,
+  "stages": [
+    {
+      "title": "Web Fundamentals",
+      "description": "Build a solid foundation in the three core web technologies: semantic HTML for structure, CSS for layout and styling, and responsive techniques that adapt to any screen size.",
+      "order": 1,
+      "topics": [
+        {
+          "title": "HTML5 semantics",
+          "description": "Semantic HTML uses elements that describe their meaning rather than just their appearance. Tags like header, nav, main, article, section, and footer give structure that browsers, search engines, and screen readers can understand. Choosing the right element improves accessibility and SEO without any extra work.",
+          "content": "## HTML5 Semantics\n\n- Prefer meaningful tags over generic `<div>`s: `<header>`, `<nav>`, `<main>`, `<article>`, `<section>`, `<aside>`, `<footer>`.\n- Use exactly one `<main>` per page and a logical heading order (`<h1>` -> `<h2>` -> `<h3>`).\n- Always add `alt` text to `<img>` and label form controls with `<label for=\"...\">`.\n\n```html\n<article>\n  <h2>Post title</h2>\n  <p>Body text...</p>\n</article>\n```\n\n**Pitfall:** wrapping everything in `<div>`s (\"div soup\") hurts accessibility and SEO. Reach for a semantic element first.",
+          "resources": [
+            { "label": "MDN: HTML elements reference", "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Element" },
+            { "label": "MDN: HTML basics", "url": "https://developer.mozilla.org/en-US/docs/Learn/Getting_started_with_the_web/HTML_basics" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 1
+        },
+        {
+          "title": "CSS3, Box Model, Flexbox, Grid",
+          "description": "The CSS box model explains how padding, border, and margin surround every element's content, which is essential for controlling spacing and sizing. Flexbox lays out items along a single axis, while Grid handles two-dimensional layouts of rows and columns. Together they replace the old float and positioning hacks for modern page layout.",
+          "content": "## Box Model, Flexbox & Grid\n\n- Every element is a box: `content` + `padding` + `border` + `margin`.\n- Set `box-sizing: border-box` globally so width includes padding and border.\n- **Flexbox** = one-dimensional (row or column). **Grid** = two-dimensional (rows and columns).\n\n```css\n* { box-sizing: border-box; }\n.row { display: flex; gap: 16px; justify-content: space-between; }\n.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }\n```\n\n**Pitfall:** margins can collapse between vertical siblings; use `gap` or padding instead of stacking margins.",
+          "resources": [
+            { "label": "MDN: The box model", "url": "https://developer.mozilla.org/en-US/docs/Learn/CSS/Building_blocks/The_box_model" },
+            { "label": "CSS-Tricks: A Complete Guide to Flexbox", "url": "https://css-tricks.com/snippets/css/a-guide-to-flexbox/" },
+            { "label": "CSS-Tricks: A Complete Guide to Grid", "url": "https://css-tricks.com/snippets/css/complete-guide-grid/" }
+          ],
+          "liveSessionLink": "",
+          "assignment": {
+            "description": "Build a responsive product card gallery page using only HTML and CSS. Use Flexbox or Grid for the layout, apply the box model deliberately for spacing, and submit the repository link.",
+            "acceptedTypes": ["github_link"]
+          },
+          "order": 2
+        },
+        {
+          "title": "Responsive design & media queries",
+          "description": "Responsive design makes a single layout adapt gracefully across phones, tablets, and desktops. Media queries apply different styles based on viewport width, orientation, or user preferences. Combined with fluid units and a mobile-first approach, they let one codebase serve every device.",
+          "content": "## Responsive Design\n\n- Add the viewport meta tag: `<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">`.\n- Design **mobile-first**: write base styles for small screens, then add `min-width` media queries for larger ones.\n- Use fluid units (`%`, `rem`, `vw`, `clamp()`) instead of fixed pixel widths.\n\n```css\n.container { width: 100%; }\n@media (min-width: 768px) {\n  .container { max-width: 720px; margin: 0 auto; }\n}\n```\n\n**Pitfall:** forgetting the viewport meta tag makes a page render zoomed-out and ignore media queries on mobile.",
+          "resources": [
+            { "label": "MDN: Responsive design", "url": "https://developer.mozilla.org/en-US/docs/Learn/CSS/CSS_layout/Responsive_Design" },
+            { "label": "MDN: Using media queries", "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Media_Queries/Using_media_queries" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 3
+        }
+      ]
+    },
+    {
+      "title": "JavaScript",
+      "description": "Learn the language that powers interactivity on the web: modern ES6+ syntax, manipulating the DOM, handling asynchronous work, and working fluently with arrays and objects.",
+      "order": 2,
+      "topics": [
+        {
+          "title": "ES6+ syntax",
+          "description": "ES6 (2015) and later versions modernized JavaScript with cleaner, safer syntax. Features like let/const, arrow functions, template literals, destructuring, and spread/rest operators make code more concise and predictable. Understanding block scoping and these patterns is essential before working with any modern framework.",
+          "content": "## ES6+ Syntax\n\n- Use `const` by default, `let` when reassignment is needed; avoid `var` (function-scoped, hoisted).\n- Arrow functions are concise and do not bind their own `this`.\n- Destructuring and spread/rest reduce boilerplate.\n\n```js\nconst user = { name: 'Ada', role: 'admin' };\nconst { name, role } = user;\nconst nums = [1, 2, 3];\nconst copy = [...nums, 4];\nconst greet = (n) => `Hi, ${n}`;\n```\n\n**Pitfall:** arrow functions inherit `this` from their surrounding scope, so they are not interchangeable with regular functions in object methods or class handlers.",
+          "resources": [
+            { "label": "MDN: JavaScript Guide", "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide" },
+            { "label": "MDN: let", "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/let" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 1
+        },
+        {
+          "title": "DOM & events",
+          "description": "The DOM is the browser's live, tree-shaped representation of a page that JavaScript can read and modify. You select elements, change their content or styles, and respond to user actions through event listeners. Understanding event bubbling and delegation lets you handle interactions efficiently.",
+          "content": "## DOM & Events\n\n- Select elements with `document.querySelector` / `querySelectorAll`.\n- Modify with `textContent`, `classList`, `setAttribute`, or `element.style`.\n- Listen with `addEventListener('click', handler)`; events bubble up the tree.\n\n```js\nconst list = document.querySelector('#todos');\nlist.addEventListener('click', (e) => {\n  if (e.target.matches('.delete')) e.target.closest('li').remove();\n});\n```\n\n- **Event delegation:** attach one listener to a parent instead of many children.\n\n**Pitfall:** reading layout properties in a loop causes reflows; batch DOM updates and cache selections.",
+          "resources": [
+            { "label": "MDN: Introduction to the DOM", "url": "https://developer.mozilla.org/en-US/docs/Web/API/Document_Object_Model/Introduction" },
+            { "label": "MDN: Introduction to events", "url": "https://developer.mozilla.org/en-US/docs/Learn/JavaScript/Building_blocks/Events" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 2
+        },
+        {
+          "title": "Async JS (Promises, async/await, fetch)",
+          "description": "JavaScript is single-threaded, so slow work like network requests runs asynchronously to avoid freezing the UI. Promises represent a value that arrives later, and async/await lets you write asynchronous code that reads like synchronous code. The fetch API is the standard way to call HTTP endpoints from the browser.",
+          "content": "## Async JavaScript\n\n- A Promise is `pending`, then `fulfilled` or `rejected`.\n- `async` functions return a Promise; `await` pauses until it settles.\n- `fetch` returns a Promise; call `.json()` (also async) to parse the body.\n\n```js\nasync function getUser(id) {\n  const res = await fetch(`/api/users/${id}`);\n  if (!res.ok) throw new Error(`HTTP ${res.status}`);\n  return res.json();\n}\n```\n\n**Pitfall:** `fetch` only rejects on network failure, not on 4xx/5xx status codes, so always check `res.ok`. Wrap `await` calls in `try/catch` to handle errors.",
+          "resources": [
+            { "label": "MDN: Using Promises", "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_promises" },
+            { "label": "MDN: Using the Fetch API", "url": "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch" }
+          ],
+          "liveSessionLink": "",
+          "assignment": {
+            "description": "Build a small app that fetches data from a public API (such as the GitHub or PokeAPI) using async/await and fetch, renders the results in the DOM, and shows loading and error states. Submit the repository link.",
+            "acceptedTypes": ["github_link"]
+          },
+          "order": 3
+        },
+        {
+          "title": "Array/object methods",
+          "description": "Modern JavaScript favors declarative array methods over manual loops for transforming data. map, filter, reduce, find, and some/every express intent clearly and return new values without mutating the original. Object utilities like Object.keys, entries, and the spread operator make it easy to reshape and copy data.",
+          "content": "## Array & Object Methods\n\n- `map` transforms, `filter` selects, `reduce` folds to a single value, `find` returns the first match.\n- These return new arrays and should stay pure (no side effects, no mutation).\n\n```js\nconst orders = [{ total: 10 }, { total: 25 }];\nconst sum = orders.reduce((acc, o) => acc + o.total, 0); // 35\nconst names = users.filter(u => u.active).map(u => u.name);\n```\n\n- Object helpers: `Object.keys`, `Object.values`, `Object.entries`, spread `{ ...obj, updated: true }`.\n\n**Pitfall:** spread and `Object.assign` are shallow copies; nested objects are still shared by reference.",
+          "resources": [
+            { "label": "MDN: Array", "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array" },
+            { "label": "MDN: Working with objects", "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Working_with_objects" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "title": "TypeScript",
+      "description": "Add a static type system on top of JavaScript to catch bugs before runtime. Learn types and interfaces, reusable generics, type narrowing, and how TypeScript integrates with React.",
+      "order": 3,
+      "topics": [
+        {
+          "title": "Types & interfaces",
+          "description": "TypeScript adds optional static typing to JavaScript, catching whole classes of bugs during development. You annotate variables, parameters, and return values, and describe object shapes with interface or type aliases. Editors then provide autocomplete and inline errors that make refactoring far safer.",
+          "content": "## Types & Interfaces\n\n- Primitive annotations: `string`, `number`, `boolean`, arrays `string[]`, unions `\"sm\" | \"lg\"`.\n- Describe object shapes with `interface` or `type`.\n\n```ts\ninterface User {\n  id: number;\n  name: string;\n  email?: string; // optional\n}\nfunction greet(u: User): string {\n  return `Hi ${u.name}`;\n}\n```\n\n- `interface` is best for object shapes and can be extended; `type` also handles unions and intersections.\n\n**Pitfall:** avoid `any`, which disables type checking; prefer `unknown` and narrow it before use.",
+          "resources": [
+            { "label": "TypeScript: Everyday Types", "url": "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html" },
+            { "label": "TypeScript Handbook", "url": "https://www.typescriptlang.org/docs/handbook/intro.html" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 1
+        },
+        {
+          "title": "Generics",
+          "description": "Generics let you write functions, types, and classes that work over many types while preserving type information. Instead of falling back to any, a type parameter like <T> flows the caller's type through the code. This is how reusable utilities and typed data structures stay both flexible and safe.",
+          "content": "## Generics\n\n- A generic captures a type as a parameter so the relationship between input and output is preserved.\n\n```ts\nfunction first<T>(arr: T[]): T | undefined {\n  return arr[0];\n}\nconst n = first([1, 2, 3]); // number | undefined\n\ninterface ApiResponse<T> {\n  data: T;\n  status: number;\n}\n```\n\n- Constrain type parameters when you need certain properties: `<T extends { id: number }>`.\n\n**Pitfall:** over-generalizing hurts readability; only reach for generics when a type genuinely needs to vary.",
+          "resources": [
+            { "label": "TypeScript: Generics", "url": "https://www.typescriptlang.org/docs/handbook/2/generics.html" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 2
+        },
+        {
+          "title": "Type narrowing",
+          "description": "Type narrowing is how TypeScript refines a broad type to a more specific one inside a block of code. Checks like typeof, instanceof, the in operator, and truthiness guards tell the compiler which branch you are in. This lets you safely handle union types without casting.",
+          "content": "## Type Narrowing\n\n- TypeScript narrows types based on control flow.\n\n```ts\nfunction format(x: string | number) {\n  if (typeof x === 'number') return x.toFixed(2); // x is number here\n  return x.trim();                                // x is string here\n}\n```\n\n- Techniques: `typeof`, `instanceof`, `in`, truthiness checks, equality, and custom type guards (`x is Foo`).\n- Discriminated unions (a shared literal `kind` field) narrow cleanly in a `switch`.\n\n**Pitfall:** narrowing can be lost after an `await` or across a callback; re-check inside the new scope.",
+          "resources": [
+            { "label": "TypeScript: Narrowing", "url": "https://www.typescriptlang.org/docs/handbook/2/narrowing.html" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 3
+        },
+        {
+          "title": "Using TS with React",
+          "description": "TypeScript and React pair naturally: components get typed props, and hooks infer or accept explicit type arguments. Typing props with an interface documents a component's API and prevents passing wrong data. Event handlers and useState also benefit from precise types that surface mistakes early.",
+          "content": "## TypeScript with React\n\n- Type props with an `interface` and destructure them.\n\n```tsx\ninterface ButtonProps {\n  label: string;\n  onClick: () => void;\n  variant?: 'primary' | 'ghost';\n}\nfunction Button({ label, onClick, variant = 'primary' }: ButtonProps) {\n  return <button className={variant} onClick={onClick}>{label}</button>;\n}\n```\n\n- `useState` infers from the initial value; give an explicit type when it can be null: `useState<User | null>(null)`.\n- Type events like `React.ChangeEvent<HTMLInputElement>`.\n\n**Pitfall:** avoid typing children as `any`; use `React.ReactNode`.",
+          "resources": [
+            { "label": "React: TypeScript", "url": "https://react.dev/learn/typescript" },
+            { "label": "React TypeScript Cheatsheet", "url": "https://react-typescript-cheatsheet.netlify.app/" }
+          ],
+          "liveSessionLink": "",
+          "assignment": {
+            "description": "Convert a small existing JavaScript React component (or build a new one) to TypeScript. Add a typed props interface, type at least one event handler and one useState hook, and submit the repository link.",
+            "acceptedTypes": ["github_link"]
+          },
+          "order": 4
+        }
+      ]
+    },
+    {
+      "title": "React",
+      "description": "Master the most popular UI library. Learn how components, props, and state work together, use the core hooks to add behavior, build controlled forms, and add client-side routing.",
+      "order": 4,
+      "topics": [
+        {
+          "title": "Components & JSX",
+          "description": "React apps are built from components: independent, reusable pieces of UI written as functions that return JSX. JSX is a syntax extension that looks like HTML but compiles to JavaScript function calls. Composing small components into larger ones is the core mental model of React.",
+          "content": "## Components & JSX\n\n- A component is a function that returns JSX and starts with a capital letter.\n- JSX uses `className` (not `class`), `{}` to embed expressions, and must return a single root (use fragments `<>...</>`).\n\n```jsx\nfunction Welcome() {\n  const name = 'Ada';\n  return <h1>Hello, {name}!</h1>;\n}\n```\n\n- Render lists with `map` and give each item a stable `key`.\n\n**Pitfall:** using array indexes as `key`s can cause bugs when the list reorders; use a stable unique id.",
+          "resources": [
+            { "label": "React: Your First Component", "url": "https://react.dev/learn/your-first-component" },
+            { "label": "React: Writing Markup with JSX", "url": "https://react.dev/learn/writing-markup-with-jsx" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 1
+        },
+        {
+          "title": "Props & state",
+          "description": "Props pass data from a parent component down to a child and are read-only. State is data a component owns and can change over time, triggering a re-render when it updates. Knowing what belongs in props versus state, and keeping state minimal, is central to good React design.",
+          "content": "## Props & State\n\n- **Props** flow down and are immutable inside the child.\n- **State** is local, mutable via a setter, and re-renders on change.\n\n```jsx\nfunction Counter() {\n  const [count, setCount] = useState(0);\n  return <button onClick={() => setCount(count + 1)}>{count}</button>;\n}\n```\n\n- Lift shared state up to the closest common parent; pass it down via props.\n\n**Pitfall:** state updates are asynchronous and batched. Use the updater form `setCount(c => c + 1)` when the next value depends on the previous one.",
+          "resources": [
+            { "label": "React: Passing Props to a Component", "url": "https://react.dev/learn/passing-props-to-a-component" },
+            { "label": "React: State: A Component's Memory", "url": "https://react.dev/learn/state-a-components-memory" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 2
+        },
+        {
+          "title": "Hooks (useState, useEffect, useContext, custom hooks)",
+          "description": "Hooks let function components use state and other React features. useState holds local state, useEffect synchronizes with external systems like APIs or subscriptions, and useContext reads shared context. Extracting logic into custom hooks keeps components clean and makes behavior reusable.",
+          "content": "## Hooks\n\n- `useState` for local state; `useEffect` for side effects (fetching, subscriptions, timers).\n- Effects run after render; the dependency array controls when they re-run.\n\n```jsx\nuseEffect(() => {\n  const id = setInterval(tick, 1000);\n  return () => clearInterval(id); // cleanup\n}, []); // run once on mount\n```\n\n- `useContext` reads a shared value without prop drilling. Custom hooks (`useAuth`, `useFetch`) package reusable logic.\n\n**Pitfall:** omitting dependencies causes stale values; missing a cleanup function leaks timers and listeners. Only call hooks at the top level, never inside loops or conditions.",
+          "resources": [
+            { "label": "React: Reference - Hooks", "url": "https://react.dev/reference/react/hooks" },
+            { "label": "React: Reusing Logic with Custom Hooks", "url": "https://react.dev/learn/reusing-logic-with-custom-hooks" }
+          ],
+          "liveSessionLink": "",
+          "assignment": {
+            "description": "Build a React app that fetches and displays data using useEffect, manages UI state with useState, and extracts the fetching logic into a reusable custom hook (e.g. useFetch). Submit the repository link.",
+            "acceptedTypes": ["github_link"]
+          },
+          "order": 3
+        },
+        {
+          "title": "Forms & controlled inputs",
+          "description": "In a controlled input, React state is the single source of truth: the input's value comes from state and updates on every change. This makes validation, conditional rendering, and submission straightforward. Understanding controlled versus uncontrolled inputs is key to building reliable forms.",
+          "content": "## Forms & Controlled Inputs\n\n- A controlled input binds `value` to state and updates it in `onChange`.\n\n```jsx\nconst [email, setEmail] = useState('');\n<form onSubmit={(e) => { e.preventDefault(); submit(email); }}>\n  <input value={email} onChange={(e) => setEmail(e.target.value)} />\n</form>\n```\n\n- Call `e.preventDefault()` in `onSubmit` to stop a full page reload.\n- For many fields, store one state object or reach for a library like React Hook Form.\n\n**Pitfall:** setting `value` without an `onChange` handler makes the field read-only and logs a warning.",
+          "resources": [
+            { "label": "React: <input>", "url": "https://react.dev/reference/react-dom/components/input" },
+            { "label": "React Hook Form docs", "url": "https://react-hook-form.com/get-started" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 4
+        },
+        {
+          "title": "React Router",
+          "description": "React Router adds client-side routing so a single-page app can have multiple URLs without full page reloads. You declare routes that map paths to components and navigate with Link instead of anchor reloads. Route params and nested routes let you build realistic multi-page experiences.",
+          "content": "## React Router\n\n- Wrap the app in a router, declare `<Routes>` and `<Route path element>` pairs.\n- Navigate with `<Link to=\"/about\">`; read params with `useParams`, navigate programmatically with `useNavigate`.\n\n```jsx\n<Routes>\n  <Route path=\"/\" element={<Home />} />\n  <Route path=\"/users/:id\" element={<User />} />\n</Routes>\n```\n\n- Nested routes render into an `<Outlet>` in the parent layout.\n\n**Pitfall:** using a plain `<a href>` for internal links triggers a full reload and loses app state; use `<Link>` instead.",
+          "resources": [
+            { "label": "React Router: Tutorial", "url": "https://reactrouter.com/en/main/start/tutorial" },
+            { "label": "React Router docs", "url": "https://reactrouter.com/en/main" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 5
+        }
+      ]
+    },
+    {
+      "title": "Next.js",
+      "description": "Move from a plain React SPA to a full-stack React framework. Learn file-based routing, the rendering strategies (SSR, SSG, CSR), building API routes, and modern data-fetching patterns.",
+      "order": 5,
+      "topics": [
+        {
+          "title": "File-based routing",
+          "description": "Next.js turns the filesystem into your router: files and folders in the app (or pages) directory become URL routes automatically. Special files like page, layout, and dynamic [param] folders define what renders at each path. This convention removes most manual route configuration.",
+          "content": "## File-Based Routing\n\n- In the App Router, a folder with a `page.tsx` becomes a route. `app/page.tsx` = `/`, `app/blog/page.tsx` = `/blog`.\n- Dynamic segments use brackets: `app/blog/[slug]/page.tsx` -> `/blog/hello`.\n- `layout.tsx` wraps nested routes with shared UI; `loading.tsx` and `error.tsx` handle those states.\n\n```tsx\n// app/blog/[slug]/page.tsx\nexport default function Post({ params }: { params: { slug: string } }) {\n  return <h1>{params.slug}</h1>;\n}\n```\n\n**Pitfall:** only files named `page` (or `route`) create a public URL; other files in the folder do not.",
+          "resources": [
+            { "label": "Next.js: Routing Fundamentals", "url": "https://nextjs.org/docs/app/building-your-application/routing" },
+            { "label": "Next.js: Defining Routes", "url": "https://nextjs.org/docs/app/building-your-application/routing/defining-routes" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 1
+        },
+        {
+          "title": "SSR vs SSG vs CSR",
+          "description": "Next.js can render pages on the server per request (SSR), at build time (SSG), or in the browser (CSR), and each has different performance and freshness trade-offs. SSG is fast and cacheable for content that rarely changes, SSR gives fresh per-request data, and CSR suits highly interactive, user-specific views. Choosing the right strategy per page is a core Next.js skill.",
+          "content": "## Rendering Strategies\n\n- **SSG (Static)**: HTML generated at build time; fastest, cacheable on a CDN. Best for blogs, marketing, docs.\n- **SSR (Server-side)**: HTML generated per request; fresh data but more server work. Best for dashboards, personalized pages.\n- **CSR (Client-side)**: rendered in the browser after JS loads; best for highly interactive, private views.\n\n- In the App Router, Server Components are the default; fetch caching and `revalidate` control static vs dynamic behavior.\n\n**Pitfall:** marking everything `'use client'` ships more JavaScript and loses server-rendering benefits. Keep components on the server unless they need interactivity.",
+          "resources": [
+            { "label": "Next.js: Server and Client Components", "url": "https://nextjs.org/docs/app/building-your-application/rendering" },
+            { "label": "Next.js: Caching and Revalidating", "url": "https://nextjs.org/docs/app/building-your-application/caching" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 2
+        },
+        {
+          "title": "API routes",
+          "description": "Next.js lets you build backend endpoints inside the same project using Route Handlers. A route file exports functions named after HTTP methods (GET, POST) that receive a request and return a response. This makes it easy to add server logic, talk to a database, or proxy third-party APIs without a separate backend.",
+          "content": "## API Routes (Route Handlers)\n\n- In the App Router, create `app/api/<name>/route.ts` and export functions per method.\n\n```ts\n// app/api/hello/route.ts\nimport { NextResponse } from 'next/server';\nexport async function GET() {\n  return NextResponse.json({ message: 'Hello' });\n}\nexport async function POST(req: Request) {\n  const body = await req.json();\n  return NextResponse.json({ received: body }, { status: 201 });\n}\n```\n\n**Pitfall:** never expose secrets to the client; keep API keys and DB calls inside route handlers or Server Components, using environment variables (only `NEXT_PUBLIC_` vars reach the browser).",
+          "resources": [
+            { "label": "Next.js: Route Handlers", "url": "https://nextjs.org/docs/app/building-your-application/routing/route-handlers" }
+          ],
+          "liveSessionLink": "",
+          "assignment": {
+            "description": "Build a Next.js app with at least one page and one API route handler (GET and POST). The page should fetch data from your own API route and display it. Submit the repository link.",
+            "acceptedTypes": ["github_link"]
+          },
+          "order": 3
+        },
+        {
+          "title": "Data fetching patterns",
+          "description": "In the App Router you fetch data directly inside async Server Components using the standard fetch API, with built-in caching and revalidation. For client-side needs, libraries like SWR or React Query handle caching, revalidation, and mutations. Picking the right pattern keeps data fresh while minimizing network work.",
+          "content": "## Data Fetching Patterns\n\n- **Server Components:** `await fetch(...)` directly in an async component; Next.js caches and can `revalidate` on an interval.\n\n```tsx\nexport default async function Page() {\n  const res = await fetch('https://api.example.com/posts', { next: { revalidate: 60 } });\n  const posts = await res.json();\n  return <List posts={posts} />;\n}\n```\n\n- **Client-side:** use SWR or TanStack Query for caching, revalidation, and mutations in interactive UIs.\n\n**Pitfall:** fetching the same data in many client components causes waterfalls; fetch on the server and pass data down, or use a shared query cache.",
+          "resources": [
+            { "label": "Next.js: Data Fetching", "url": "https://nextjs.org/docs/app/building-your-application/data-fetching" },
+            { "label": "SWR docs", "url": "https://swr.vercel.app/" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "title": "State Management & Styling",
+      "description": "Learn how to manage shared application state at scale and style modern apps efficiently with utility-first CSS and ready-made component libraries.",
+      "order": 6,
+      "topics": [
+        {
+          "title": "Context API vs Zustand vs Redux Toolkit",
+          "description": "React's Context API shares values across the tree without prop drilling but is best for low-frequency, global data. Zustand is a tiny, hook-based store that is simple for most app state, while Redux Toolkit offers a structured, scalable pattern with strong dev tools for large apps. Choosing the right tool depends on how much state you have and how often it changes.",
+          "content": "## Context vs Zustand vs Redux Toolkit\n\n- **Context API**: built in, great for theme/auth/locale. Not a state manager; every consumer re-renders when the value changes.\n- **Zustand**: minimal hook-based store, selective subscriptions, little boilerplate.\n- **Redux Toolkit (RTK)**: opinionated, scalable, excellent DevTools and middleware; more setup.\n\n```js\nimport { create } from 'zustand';\nconst useStore = create((set) => ({\n  count: 0,\n  inc: () => set((s) => ({ count: s.count + 1 })),\n}));\n```\n\n**Pitfall:** putting fast-changing state in a single Context causes broad re-renders; split contexts or use a real store.",
+          "resources": [
+            { "label": "React: Passing Data Deeply with Context", "url": "https://react.dev/learn/passing-data-deeply-with-context" },
+            { "label": "Zustand docs", "url": "https://zustand.docs.pmnd.rs/" },
+            { "label": "Redux Toolkit docs", "url": "https://redux-toolkit.js.org/introduction/getting-started" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 1
+        },
+        {
+          "title": "Tailwind CSS",
+          "description": "Tailwind is a utility-first CSS framework where you compose designs from small class names directly in your markup. It removes the need to invent class names and context-switch to CSS files, and its build step strips unused styles for tiny bundles. A design-token system keeps spacing, colors, and typography consistent.",
+          "content": "## Tailwind CSS\n\n- Style with utility classes in the markup: spacing, color, layout, typography.\n\n```jsx\n<button className=\"px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700\">\n  Save\n</button>\n```\n\n- Responsive and state variants are prefixes: `md:flex`, `hover:bg-...`, `dark:text-white`.\n- Extract repeated patterns into components (not long class strings copy-pasted everywhere).\n\n**Pitfall:** dynamically building class names by string concatenation can get purged in production; use complete, static class names or a safelist.",
+          "resources": [
+            { "label": "Tailwind CSS: Utility-First Fundamentals", "url": "https://tailwindcss.com/docs/utility-first" },
+            { "label": "Tailwind CSS: Responsive Design", "url": "https://tailwindcss.com/docs/responsive-design" }
+          ],
+          "liveSessionLink": "",
+          "assignment": {
+            "description": "Rebuild a landing page or dashboard UI using Tailwind CSS only (no custom CSS files). It must be responsive across mobile and desktop and use variants such as hover and md/lg breakpoints. Submit the repository link.",
+            "acceptedTypes": ["github_link"]
+          },
+          "order": 2
+        },
+        {
+          "title": "Component libraries (shadcn/ui)",
+          "description": "shadcn/ui is a collection of accessible, unstyled-by-default components you copy into your codebase rather than install as a dependency. Built on Radix primitives and styled with Tailwind, the components live in your project so you can fully customize them. This gives you the speed of a library with the control of owning the code.",
+          "content": "## Component Libraries (shadcn/ui)\n\n- Unlike traditional libraries, shadcn/ui copies component source into your repo via its CLI, so you own and edit it.\n- Built on **Radix UI** (accessibility, focus management) + **Tailwind** (styling).\n\n```bash\nnpx shadcn@latest add button dialog\n```\n\n- After adding, import from your local `components/ui` and customize freely.\n\n**Pitfall:** because components are copied, they do not auto-update like an npm package; re-run the CLI or update the copied code intentionally when you want upstream fixes.",
+          "resources": [
+            { "label": "shadcn/ui docs", "url": "https://ui.shadcn.com/docs" },
+            { "label": "Radix UI Primitives", "url": "https://www.radix-ui.com/primitives" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 3
+        }
+      ]
+    },
+    {
+      "title": "Mobile Frontend (Expo/React Native)",
+      "description": "Take your React skills to mobile. Learn to set up an Expo project, use React Native's core components, add navigation, and access native device features like the camera, storage, and notifications.",
+      "order": 7,
+      "topics": [
+        {
+          "title": "Expo setup & Expo Router",
+          "description": "Expo is a framework and toolchain that makes building React Native apps far easier, with a managed workflow and instant device preview via the Expo Go app. Expo Router brings file-based routing, similar to Next.js, to native apps. Together they let you start a real iOS and Android app in minutes.",
+          "content": "## Expo Setup & Expo Router\n\n- Scaffold a project and run it on a device with the Expo Go app.\n\n```bash\nnpx create-expo-app@latest my-app\ncd my-app && npx expo start\n```\n\n- **Expo Router** uses file-based routing: files in the `app/` directory become screens, `_layout.tsx` defines shared navigation, and `[id].tsx` creates dynamic routes.\n- Navigate with `<Link href=\"/details\">` or the `router` object.\n\n**Pitfall:** web CSS does not apply; style with the `StyleSheet` API and React Native props, not `className` (unless using NativeWind).",
+          "resources": [
+            { "label": "Expo: Create your first app", "url": "https://docs.expo.dev/tutorial/create-your-first-app/" },
+            { "label": "Expo Router: Introduction", "url": "https://docs.expo.dev/router/introduction/" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 1
+        },
+        {
+          "title": "Core components (View, Text, FlatList)",
+          "description": "React Native has no HTML; instead you compose UI from native components. View is the layout container (like a div), Text renders all text, and FlatList efficiently renders long, scrollable lists by only rendering visible rows. Layout uses Flexbox, which is the default for every View.",
+          "content": "## Core Components\n\n- `View` = container (Flexbox by default, `flexDirection: 'column'`).\n- `Text` = required wrapper for any text; you cannot put raw strings in a `View`.\n- `FlatList` virtualizes long lists for performance.\n\n```jsx\n<FlatList\n  data={items}\n  keyExtractor={(item) => item.id}\n  renderItem={({ item }) => <Text>{item.name}</Text>}\n/>\n```\n\n**Pitfall:** never render a large list with `.map` inside a `ScrollView`; use `FlatList` so off-screen rows are not all mounted at once. Every list item needs a stable key via `keyExtractor`.",
+          "resources": [
+            { "label": "React Native: Core Components and APIs", "url": "https://reactnative.dev/docs/components-and-apis" },
+            { "label": "React Native: Using List Views", "url": "https://reactnative.dev/docs/using-a-listview" }
+          ],
+          "liveSessionLink": "",
+          "assignment": {
+            "description": "Build an Expo app that renders a scrollable list of items with FlatList, using View and Text for each row and Flexbox for layout. Tapping a row should navigate to a detail screen. Submit the repository link.",
+            "acceptedTypes": ["github_link"]
+          },
+          "order": 2
+        },
+        {
+          "title": "Navigation patterns",
+          "description": "Mobile apps rely on navigation patterns like stacks, tabs, and drawers rather than URLs alone. A stack pushes and pops screens (with a back gesture), tabs switch between top-level sections, and drawers slide in a side menu. Expo Router expresses these patterns through nested layout files.",
+          "content": "## Navigation Patterns\n\n- **Stack**: push/pop screens with a native header and back gesture.\n- **Tabs**: switch between top-level sections via a bottom bar.\n- **Drawer**: slide-in side menu.\n\n- In Expo Router, define these with layout files, e.g. a `(tabs)/_layout.tsx` using `<Tabs>`.\n\n```tsx\nimport { Stack } from 'expo-router';\nexport default function Layout() {\n  return <Stack screenOptions={{ headerShown: true }} />;\n}\n```\n\n- Pass data between screens via route params: `router.push('/user/42')`.\n\n**Pitfall:** deeply nesting many navigators makes back behavior confusing; keep the hierarchy shallow and intentional.",
+          "resources": [
+            { "label": "Expo Router: Common navigation patterns", "url": "https://docs.expo.dev/router/basics/common-navigation-patterns/" },
+            { "label": "React Navigation: Fundamentals", "url": "https://reactnavigation.org/docs/getting-started" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 3
+        },
+        {
+          "title": "Native device APIs (camera, storage, notifications)",
+          "description": "Expo provides ready-made modules for accessing native hardware and OS features without writing native code. You can open the camera, persist data locally, and send push notifications through simple JavaScript APIs. These modules also handle the runtime permission prompts each platform requires.",
+          "content": "## Native Device APIs\n\n- Install focused modules as needed: `expo-camera`, `expo-notifications`, `@react-native-async-storage/async-storage`.\n\n```js\nimport AsyncStorage from '@react-native-async-storage/async-storage';\nawait AsyncStorage.setItem('token', 'abc123');\nconst token = await AsyncStorage.getItem('token');\n```\n\n- Most native features require **runtime permissions**; always request and handle the denied case.\n- Push notifications need a physical device and setup via `expo-notifications`.\n\n**Pitfall:** `AsyncStorage` is unencrypted; use `expo-secure-store` for tokens and sensitive data. Some native modules do not work in Expo Go and require a development build.",
+          "resources": [
+            { "label": "Expo: Camera", "url": "https://docs.expo.dev/versions/latest/sdk/camera/" },
+            { "label": "Expo: Notifications", "url": "https://docs.expo.dev/versions/latest/sdk/notifications/" },
+            { "label": "Expo: AsyncStorage", "url": "https://docs.expo.dev/versions/latest/sdk/async-storage/" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 4
+        }
+      ]
+    }
+  ]
+}

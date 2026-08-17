@@ -1,0 +1,274 @@
+{
+  "title": "Web3 & Blockchain",
+  "description": "A hands-on journey from blockchain first principles to shipping real decentralized applications on Ethereum. You will learn how consensus and cryptography secure a distributed ledger, write and test smart contracts in Solidity, connect a frontend to a wallet, and understand the token standards and DeFi primitives that power the ecosystem.",
+  "icon": "ethereum",
+  "order": 6,
+  "stages": [
+    {
+      "title": "Blockchain Fundamentals",
+      "description": "Build a solid mental model of what a blockchain actually is before touching code. Cover the data structure, how networks agree on state, the cryptography underneath it all, and how users hold assets.",
+      "order": 1,
+      "topics": [
+        {
+          "title": "How blockchains work",
+          "description": "A blockchain is an append-only ledger replicated across many independent nodes, where transactions are grouped into blocks and each block stores the cryptographic hash of the previous one. This linking makes tampering detectable, because changing any past block changes its hash and breaks every block after it. The network reaches agreement on a single shared history without any central authority.",
+          "content": "## Core idea\n- A **block** contains a batch of transactions, a timestamp, and the hash of the previous block.\n- Because each block commits to the previous hash, the blocks form an immutable **chain** — edit block 5 and blocks 6, 7, 8... all become invalid.\n- The ledger is **replicated**: thousands of nodes each keep a full copy and independently validate new blocks.\n\n## Why it matters\n- **Trustless**: you don't trust a bank; you trust math and the majority of the network.\n- **Transparent & auditable**: anyone can verify the full history.\n\n## Pitfall\n- Blockchains are not databases you can freely edit. Writes are slow, permanent, and cost money — design accordingly.",
+          "resources": [
+            { "label": "Ethereum.org — Intro to Ethereum", "url": "https://ethereum.org/en/developers/docs/intro-to-ethereum/" },
+            { "label": "Ethereum.org — Blocks", "url": "https://ethereum.org/en/developers/docs/blocks/" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 1
+        },
+        {
+          "title": "Consensus mechanisms",
+          "description": "Consensus is how a decentralized network of mutually distrusting nodes agrees on which block is the next valid one. Proof of Work has miners spend computation to earn the right to propose blocks, while Proof of Stake has validators lock up capital and get penalized for dishonesty. Ethereum moved from Proof of Work to Proof of Stake in 2022 (\"The Merge\") to cut energy use dramatically.",
+          "content": "## The problem\n- With no central server, who decides the next block? Consensus rules answer this and defend against double-spending and Sybil attacks.\n\n## Proof of Work (PoW)\n- Miners race to find a nonce so `hash(block) < target`. Winner proposes the block and earns rewards.\n- Security comes from the cost of electricity and hardware.\n\n## Proof of Stake (PoS) — Ethereum today\n- Validators stake 32 ETH; the protocol randomly selects proposers.\n- Misbehaving (e.g. double-signing) gets your stake **slashed**.\n- Far more energy efficient than PoW.\n\n## Pitfall\n- \"Finality\" isn't always instant — reorgs can happen near the chain tip, so wait for confirmations before treating a payment as settled.",
+          "resources": [
+            { "label": "Ethereum.org — Consensus mechanisms", "url": "https://ethereum.org/en/developers/docs/consensus-mechanisms/" },
+            { "label": "Ethereum.org — Proof of Stake", "url": "https://ethereum.org/en/developers/docs/consensus-mechanisms/pos/" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 2
+        },
+        {
+          "title": "Cryptography basics (hashing, keys, signatures)",
+          "description": "Three primitives make blockchains work: cryptographic hash functions, asymmetric key pairs, and digital signatures. Hashing (keccak256 on Ethereum) turns any input into a fixed-size fingerprint that is practically impossible to reverse or forge. A private key signs transactions and the matching public key lets anyone verify the signature without ever seeing the secret.",
+          "content": "## Hashing\n- Deterministic, one-way, collision-resistant. Same input -> same 32-byte output; a tiny change flips the whole hash.\n- Ethereum uses **keccak256**. Used for block linking, addresses, and Merkle proofs.\n\n## Key pairs\n- A random **private key** derives a **public key** (elliptic curve, secp256k1). You can go private -> public, never the reverse.\n\n## Digital signatures\n- You **sign** a message with your private key; anyone verifies it with your public key/address.\n- This proves *authorization* without revealing the secret.\n\n```js\n// pseudo\nconst sig = sign(txHash, privateKey);\nverify(txHash, sig, publicKey); // true only if you hold the key\n```\n\n## Pitfall\n- Whoever holds the private key controls the funds. Never log, hard-code, or commit private keys.",
+          "resources": [
+            { "label": "Ethereum.org — Accounts (keys & addresses)", "url": "https://ethereum.org/en/developers/docs/accounts/" },
+            { "label": "Ethereum.org — Transactions & signing", "url": "https://ethereum.org/en/developers/docs/transactions/" }
+          ],
+          "liveSessionLink": "",
+          "assignment": {
+            "description": "Write a small script (Node.js or Python) that generates an Ethereum key pair, hashes a message with keccak256, signs it with the private key, and verifies the signature. Commit the code and a short README explaining each step.",
+            "acceptedTypes": ["github_link"]
+          },
+          "order": 3
+        },
+        {
+          "title": "Wallets & addresses",
+          "description": "A wallet is software that manages your private keys and lets you sign transactions; it does not literally hold coins, which live on-chain. An Ethereum address is the last 20 bytes of the keccak256 hash of your public key, written as a 0x-prefixed hex string. Most modern wallets are HD wallets derived from a 12 or 24 word seed phrase that can restore every key.",
+          "content": "## Address derivation\n- private key -> public key -> keccak256(public key) -> take last 20 bytes -> `0x...` address.\n\n## Wallet types\n- **EOA (Externally Owned Account)**: controlled by a private key (e.g. MetaMask).\n- **Contract account**: controlled by code, no private key.\n- **Custodial vs non-custodial**: an exchange holds your keys vs you hold your keys (\"not your keys, not your coins\").\n\n## Seed phrases (BIP-39)\n- One human-readable phrase deterministically derives a whole tree of accounts.\n\n## Pitfall\n- The seed phrase IS the wallet. Anyone who reads it owns your funds; there is no password reset or support line to recover it.",
+          "resources": [
+            { "label": "Ethereum.org — Ethereum wallets", "url": "https://ethereum.org/en/wallets/" },
+            { "label": "Ethereum.org — Accounts", "url": "https://ethereum.org/en/developers/docs/accounts/" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "title": "Ethereum & Smart Contracts",
+      "description": "Move from theory into Ethereum specifically: the virtual machine that runs code, the Solidity language, your first deployable contract, and how gas and transactions actually work.",
+      "order": 2,
+      "topics": [
+        {
+          "title": "EVM basics",
+          "description": "The Ethereum Virtual Machine is a global, single-threaded computer whose state every node reproduces by executing the same transactions in the same order. Smart contracts compile to EVM bytecode made of low-level opcodes, and each opcode costs gas to run. The EVM is deterministic, sandboxed, and account-based rather than UTXO-based like Bitcoin.",
+          "content": "## What the EVM is\n- A **state machine**: transactions are inputs that deterministically move Ethereum from one state to the next.\n- Every full node runs each transaction and must arrive at the *same* result.\n\n## Execution model\n- Solidity -> **bytecode** -> **opcodes** (`ADD`, `SSTORE`, `CALL`, ...).\n- **Storage** (persistent, expensive) vs **memory** (temporary) vs **stack** (working values).\n\n## Determinism\n- No randomness, no network calls, no wall-clock inside the EVM — otherwise nodes would disagree.\n\n## Pitfall\n- Storage writes (`SSTORE`) are the most expensive common operation. Minimizing on-chain storage is a core optimization skill.",
+          "resources": [
+            { "label": "Ethereum.org — The EVM", "url": "https://ethereum.org/en/developers/docs/evm/" },
+            { "label": "Ethereum.org — EVM opcodes", "url": "https://ethereum.org/en/developers/docs/evm/opcodes/" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 1
+        },
+        {
+          "title": "Solidity syntax & data types",
+          "description": "Solidity is a statically typed, contract-oriented language that compiles to EVM bytecode. You declare a pragma version, define contracts with state variables and functions, and use value types like uint256, address, and bool alongside reference types like arrays, structs, and mappings. Visibility (public, external, internal, private) and state mutability (view, pure, payable) shape how each function behaves.",
+          "content": "## Anatomy of a contract\n```solidity\n// SPDX-License-Identifier: MIT\npragma solidity ^0.8.20;\n\ncontract Bank {\n    mapping(address => uint256) public balances; // state\n    address public owner;\n\n    constructor() { owner = msg.sender; }\n\n    function deposit() external payable {\n        balances[msg.sender] += msg.value;\n    }\n}\n```\n\n## Key types\n- Value: `uint256`, `int`, `bool`, `address`, `bytes32`.\n- Reference: arrays, `struct`, `mapping` (key -> value, no length/iteration).\n\n## Modifiers to know\n- Visibility: `public / external / internal / private`.\n- Mutability: `view` (reads), `pure` (no reads/writes), `payable` (accepts ETH).\n\n## Pitfall\n- Since 0.8.0 arithmetic reverts on overflow by default — good, but `unchecked{}` blocks opt back out.",
+          "resources": [
+            { "label": "Solidity docs — Structure of a contract", "url": "https://docs.soliditylang.org/en/latest/structure-of-a-contract.html" },
+            { "label": "Solidity docs — Types", "url": "https://docs.soliditylang.org/en/latest/types.html" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 2
+        },
+        {
+          "title": "Writing your first smart contract",
+          "description": "Your first contract ties the language together: state variables to store data, a constructor to initialize it, and functions to read and mutate that state. A classic starter is a counter or a simple storage contract that anyone can update and everyone can read. Along the way you meet events, which let off-chain apps subscribe to on-chain activity.",
+          "content": "## A minimal, complete contract\n```solidity\n// SPDX-License-Identifier: MIT\npragma solidity ^0.8.20;\n\ncontract Counter {\n    uint256 public count;\n\n    event Incremented(address indexed by, uint256 newCount);\n\n    function increment() external {\n        count += 1;\n        emit Incremented(msg.sender, count);\n    }\n}\n```\n\n## What's happening\n- `count` is `public`, so Solidity auto-generates a getter.\n- `increment()` mutates state and **emits an event** so frontends/indexers can react.\n- `msg.sender` is whoever called the function.\n\n## Pitfall\n- Anyone can call a `public`/`external` function. If a function should be restricted, add an access check (e.g. `require(msg.sender == owner)`).",
+          "resources": [
+            { "label": "Solidity docs — Introduction to smart contracts", "url": "https://docs.soliditylang.org/en/latest/introduction-to-smart-contracts.html" },
+            { "label": "Ethereum.org — Smart contracts", "url": "https://ethereum.org/en/developers/docs/smart-contracts/" }
+          ],
+          "liveSessionLink": "",
+          "assignment": {
+            "description": "Write and compile a simple Solidity contract (for example a Counter or a per-user message board) that stores state, exposes functions to read and update it, and emits at least one event. Push the .sol file and a README to a GitHub repo.",
+            "acceptedTypes": ["github_link"]
+          },
+          "order": 3
+        },
+        {
+          "title": "Gas & transactions",
+          "description": "Every operation on Ethereum costs gas, a unit measuring computational work, and the sender pays gas units multiplied by a gas price in gwei. Under EIP-1559, a transaction pays a base fee that is burned plus a priority fee (tip) to the validator, capped by the max fee you set. Transactions are signed messages that change state, unlike free read-only calls that never hit the mempool.",
+          "content": "## Gas model\n- **Gas** = amount of work an operation needs. **Gas price** = ETH you'll pay per unit (in gwei).\n- Cost = `gasUsed * gasPrice`. Cheap ops (ADD) cost little; storage writes cost a lot.\n\n## EIP-1559 fields\n- `baseFee`: set by the protocol, **burned**.\n- `maxPriorityFeePerGas`: tip to the validator.\n- `maxFeePerGas`: the most you'll pay per gas.\n\n## Transactions vs calls\n- A **transaction** is signed, costs gas, and changes state (mined into a block).\n- A **call** (e.g. reading a `view` function) is free and off-chain.\n\n## Pitfall\n- Running out of gas **reverts** the whole transaction, but you still pay for the gas consumed up to the failure.",
+          "resources": [
+            { "label": "Ethereum.org — Gas and fees", "url": "https://ethereum.org/en/developers/docs/gas/" },
+            { "label": "Ethereum.org — Transactions", "url": "https://ethereum.org/en/developers/docs/transactions/" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "title": "Smart Contract Development",
+      "description": "Adopt a professional workflow: a real dev environment, an automated test suite, deployment to public testnets, and awareness of the security bugs that have drained real funds.",
+      "order": 3,
+      "topics": [
+        {
+          "title": "Hardhat/Foundry dev environment",
+          "description": "Hardhat and Foundry are the two dominant toolchains for developing smart contracts. Hardhat is JavaScript/TypeScript based with a rich plugin ecosystem, while Foundry is fast, Rust-built, and lets you write tests in Solidity itself. Both give you a local blockchain, compilation, testing, and deployment scripting so you never touch mainnet until you are ready.",
+          "content": "## Why a framework\n- Compile, run a local chain, test, and deploy — all reproducibly.\n\n## Hardhat (JS/TS)\n```bash\nnpm install --save-dev hardhat\nnpx hardhat init\nnpx hardhat test\n```\n- Great when your team lives in the JS ecosystem; huge plugin library.\n\n## Foundry (Solidity)\n```bash\ncurl -L https://foundry.paradigm.xyz | bash\nforge init my_project\nforge test\n```\n- Tests written in Solidity, extremely fast, built-in fuzzing.\n\n## Pitfall\n- Pin your compiler version and dependency versions. Non-deterministic builds make audits and bug reproduction painful.",
+          "resources": [
+            { "label": "Hardhat — Documentation", "url": "https://hardhat.org/docs" },
+            { "label": "Foundry Book", "url": "https://book.getfoundry.sh/" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 1
+        },
+        {
+          "title": "Testing contracts",
+          "description": "Because deployed contracts are immutable and hold real money, tests are non-negotiable. You write unit tests that call your functions, assert on return values and emitted events, and check that invalid actions revert with the right error. Good suites also cover edge cases and use fuzzing to throw random inputs at your logic.",
+          "content": "## What to test\n- Happy paths, access control, reverts, event emission, and boundary conditions.\n\n## Hardhat example (Chai)\n```js\nexpect(await counter.count()).to.equal(0);\nawait counter.increment();\nexpect(await counter.count()).to.equal(1);\nawait expect(bank.connect(attacker).withdraw()).to.be.revertedWith(\"not owner\");\n```\n\n## Foundry example\n```solidity\nfunction test_Increment() public {\n    counter.increment();\n    assertEq(counter.count(), 1);\n}\n```\n\n## Fuzzing\n- Foundry auto-runs `testFuzz_...(uint256 x)` with many random `x` values to surface edge cases.\n\n## Pitfall\n- Don't only test success. Assert that unauthorized or invalid calls **revert** — most exploits live in the paths you forgot to test.",
+          "resources": [
+            { "label": "Foundry Book — Tests", "url": "https://book.getfoundry.sh/forge/tests" },
+            { "label": "Hardhat — Testing contracts", "url": "https://hardhat.org/hardhat-runner/docs/guides/test-contracts" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 2
+        },
+        {
+          "title": "Deploying to testnets",
+          "description": "Testnets like Sepolia mirror mainnet behavior but use valueless test ETH from a faucet, letting you rehearse deployment for free. You point your framework at an RPC endpoint, supply a funded test account, run a deploy script, and then verify the source code on a block explorer. Verified contracts let anyone read and interact with your code transparently.",
+          "content": "## The flow\n1. Get test ETH from a **Sepolia faucet**.\n2. Configure an **RPC URL** (e.g. from a node provider) and a deployer private key via env vars.\n3. Run your deploy script.\n4. **Verify** the contract on the block explorer so the source is public.\n\n## Hardhat deploy sketch\n```js\nconst c = await ethers.deployContract(\"Counter\");\nawait c.waitForDeployment();\nconsole.log(\"deployed to\", await c.getAddress());\n```\n\n## Pitfall\n- Never commit your private key or RPC secret. Load them from a `.env` file that is git-ignored, and use a throwaway account for testnets.",
+          "resources": [
+            { "label": "Hardhat — Deploying your contracts", "url": "https://hardhat.org/hardhat-runner/docs/guides/deploying" },
+            { "label": "Ethereum.org — Networks & testnets", "url": "https://ethereum.org/en/developers/docs/networks/" }
+          ],
+          "liveSessionLink": "",
+          "assignment": {
+            "description": "Using Hardhat or Foundry, write a contract with a test suite, deploy it to a public testnet such as Sepolia, and verify it on the block explorer. Submit a repo containing the code, tests, deploy script, and the deployed/verified contract address in the README.",
+            "acceptedTypes": ["github_link"]
+          },
+          "order": 3
+        },
+        {
+          "title": "Contract security pitfalls (reentrancy, overflow)",
+          "description": "Smart contract bugs are irreversible and have cost billions, so security is a core skill, not an afterthought. Reentrancy lets a malicious contract re-enter your function before its state updates, draining funds, which is why the checks-effects-interactions pattern exists. Integer overflow is largely handled by Solidity 0.8+, but access control mistakes, unchecked external calls, and bad randomness remain common.",
+          "content": "## Reentrancy\n- Attacker's fallback calls back into your function before you update state.\n- **Fix**: checks-effects-interactions — update state *before* sending ETH, or use a `nonReentrant` guard.\n```solidity\n// BAD: sends before zeroing balance\n(bool ok,) = msg.sender.call{value: bal}(\"\");\nbalances[msg.sender] = 0;\n// GOOD: zero first, then send\nbalances[msg.sender] = 0;\n(bool ok,) = msg.sender.call{value: bal}(\"\");\n```\n\n## Overflow/underflow\n- Solidity >=0.8 reverts on overflow automatically; be careful inside `unchecked{}`.\n\n## Other classics\n- Missing access control, unchecked call return values, using block values for randomness, and `tx.origin` auth.\n\n## Pitfall\n- Prefer audited libraries (OpenZeppelin) over rolling your own token, ownership, or math logic.",
+          "resources": [
+            { "label": "Ethereum.org — Smart contract security", "url": "https://ethereum.org/en/developers/docs/smart-contracts/security/" },
+            { "label": "Solidity docs — Security considerations", "url": "https://docs.soliditylang.org/en/latest/security-considerations.html" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "title": "Building dApps",
+      "description": "Bridge the on-chain world to a browser. Use JavaScript libraries to talk to Ethereum, connect a user's wallet, and read and write contract state from a real UI.",
+      "order": 4,
+      "topics": [
+        {
+          "title": "Web3.js / Ethers.js",
+          "description": "Web3.js and Ethers.js are JavaScript libraries that let a web app communicate with Ethereum nodes over JSON-RPC. Ethers.js is the modern favorite thanks to its clean API and small size, organized around Providers (read access), Signers (write access), and Contract objects. You give the library an ABI and address, and it exposes your contract's functions as ordinary async JavaScript methods.",
+          "content": "## Core concepts (Ethers v6)\n- **Provider**: read-only connection to the chain.\n- **Signer**: can sign & send transactions (comes from a wallet).\n- **Contract**: ABI + address -> callable JS object.\n\n```js\nimport { ethers } from \"ethers\";\nconst provider = new ethers.BrowserProvider(window.ethereum);\nconst signer = await provider.getSigner();\nconst contract = new ethers.Contract(address, abi, signer);\nconst value = await contract.count();          // read (free)\nconst tx = await contract.increment();          // write (tx)\nawait tx.wait();                                // wait for mining\n```\n\n## Pitfall\n- Reads via a provider are free; writes via a signer cost gas and are asynchronous. Always `await tx.wait()` before assuming state changed.",
+          "resources": [
+            { "label": "Ethers.js — Documentation", "url": "https://docs.ethers.org/v6/" },
+            { "label": "Ethereum.org — JavaScript APIs", "url": "https://ethereum.org/en/developers/docs/apis/javascript/" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 1
+        },
+        {
+          "title": "Connecting a frontend to a wallet (MetaMask)",
+          "description": "MetaMask injects a provider object at window.ethereum that your dApp uses to request accounts and sign transactions. You trigger a connection with eth_requestAccounts, which prompts the user to approve, and then listen for account and network changes to keep your UI in sync. The wallet, not your app, holds the keys and asks the user to confirm every transaction.",
+          "content": "## Connecting\n```js\nif (!window.ethereum) alert(\"Install MetaMask\");\nconst accounts = await window.ethereum.request({\n  method: \"eth_requestAccounts\"\n});\nconst user = accounts[0];\n```\n\n## Stay in sync\n```js\nwindow.ethereum.on(\"accountsChanged\", (a) => setUser(a[0]));\nwindow.ethereum.on(\"chainChanged\", () => window.location.reload());\n```\n\n## Good UX\n- Show the connected address, the current network, and prompt to switch chains if they're on the wrong one.\n\n## Pitfall\n- Never assume the user is on the right network. Check the chain id and guide them to switch, or transactions will fail or hit the wrong contract.",
+          "resources": [
+            { "label": "MetaMask — Wallet developer docs", "url": "https://docs.metamask.io/wallet/" },
+            { "label": "Ethereum.org — JavaScript APIs", "url": "https://ethereum.org/en/developers/docs/apis/javascript/" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 2
+        },
+        {
+          "title": "Reading/writing contract state from a UI",
+          "description": "A complete dApp reads current state to render the UI and sends transactions to change it. Reads are instant and free through a provider, while writes open a wallet confirmation, return a pending transaction, and only take effect once mined. Listening to contract events lets your interface update live as the chain changes, without constant polling.",
+          "content": "## Read on load\n```js\nconst count = await contract.count();\nsetCount(Number(count));\n```\n\n## Write, then wait\n```js\nconst tx = await contract.increment();\nsetStatus(\"pending...\");\nawait tx.wait();\nsetStatus(\"confirmed\");\nsetCount(Number(await contract.count()));\n```\n\n## React to events\n```js\ncontract.on(\"Incremented\", (by, newCount) => {\n  setCount(Number(newCount));\n});\n```\n\n## Pitfall\n- On-chain confirmation isn't instant. Show pending/confirmed states and disable the button while a tx is in flight so users don't double-submit.",
+          "resources": [
+            { "label": "Ethers.js — Getting started", "url": "https://docs.ethers.org/v6/getting-started/" },
+            { "label": "Ethereum.org — Dapps", "url": "https://ethereum.org/en/developers/docs/dapps/" }
+          ],
+          "liveSessionLink": "",
+          "assignment": {
+            "description": "Build a small dApp frontend that connects to MetaMask, reads a value from a deployed contract, and sends a transaction to update it with proper pending/confirmed UI states. Submit the GitHub repo and, optionally, a link to the live deployed page.",
+            "acceptedTypes": ["github_link", "other_link"]
+          },
+          "order": 3
+        }
+      ]
+    },
+    {
+      "title": "Token Standards & DeFi",
+      "description": "Learn the standardized contracts that make tokens interoperable across the ecosystem, from fungible ERC-20s to NFTs, and get a conceptual grounding in the DeFi building blocks built on top of them.",
+      "order": 5,
+      "topics": [
+        {
+          "title": "ERC-20 tokens",
+          "description": "ERC-20 is the standard interface for fungible tokens, where every unit is identical and interchangeable, like a currency or a reward point. By implementing a fixed set of functions and events (totalSupply, balanceOf, transfer, approve, transferFrom), any wallet, exchange, or dApp can support your token without custom code. OpenZeppelin provides a battle-tested implementation you should inherit rather than write from scratch.",
+          "content": "## The interface\n- Functions: `totalSupply`, `balanceOf`, `transfer`, `approve`, `allowance`, `transferFrom`.\n- Events: `Transfer`, `Approval`.\n\n## The approve/transferFrom pattern\n- To let a contract (e.g. a DEX) move your tokens, you `approve` it for an amount; it then calls `transferFrom`. This powers swaps and staking.\n\n## Use a trusted base\n```solidity\nimport \"@openzeppelin/contracts/token/ERC20/ERC20.sol\";\n\ncontract MyToken is ERC20 {\n    constructor() ERC20(\"MyToken\", \"MTK\") {\n        _mint(msg.sender, 1_000_000 * 10 ** decimals());\n    }\n}\n```\n\n## Pitfall\n- Tokens use `decimals` (usually 18). `1` token is `10**18` base units — always account for decimals in your math and UI.",
+          "resources": [
+            { "label": "Ethereum.org — ERC-20 token standard", "url": "https://ethereum.org/en/developers/docs/standards/tokens/erc-20/" },
+            { "label": "OpenZeppelin — ERC20", "url": "https://docs.openzeppelin.com/contracts/5.x/erc20" }
+          ],
+          "liveSessionLink": "",
+          "assignment": {
+            "description": "Implement an ERC-20 token by inheriting OpenZeppelin's ERC20, add a mint function or fixed initial supply, write tests for transfer and approve/transferFrom, and deploy it to a testnet. Submit the repo with the deployed token address in the README.",
+            "acceptedTypes": ["github_link"]
+          },
+          "order": 1
+        },
+        {
+          "title": "ERC-721/1155 NFTs",
+          "description": "ERC-721 defines non-fungible tokens where each token has a unique id and distinct ownership, ideal for one-of-a-kind assets like art or deeds. ERC-1155 is a multi-token standard that can manage many fungible and non-fungible token types in a single contract with efficient batch transfers. Both usually point to off-chain metadata (name, image) via a tokenURI, commonly stored on IPFS.",
+          "content": "## ERC-721 (unique)\n- Each token id is one-of-a-kind; `ownerOf(tokenId)` returns its owner.\n- `tokenURI(id)` returns a metadata link (JSON with name/image), often on **IPFS**.\n\n## ERC-1155 (multi-token)\n- One contract holds many token types; supports **batch** mints/transfers -> cheaper for games and editions.\n\n## Minimal ERC-721\n```solidity\nimport \"@openzeppelin/contracts/token/ERC721/ERC721.sol\";\n\ncontract Art is ERC721 {\n    uint256 public nextId;\n    constructor() ERC721(\"Art\", \"ART\") {}\n    function mint() external { _safeMint(msg.sender, nextId++); }\n}\n```\n\n## Pitfall\n- The token is on-chain, but the image/metadata usually isn't. If that URI points to a server that goes down, the NFT's art can vanish — prefer content-addressed storage like IPFS.",
+          "resources": [
+            { "label": "Ethereum.org — ERC-721 (NFT) standard", "url": "https://ethereum.org/en/developers/docs/standards/tokens/erc-721/" },
+            { "label": "OpenZeppelin — ERC721", "url": "https://docs.openzeppelin.com/contracts/5.x/erc721" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 2
+        },
+        {
+          "title": "DeFi primitives (swaps, staking, lending) at a conceptual level",
+          "description": "Decentralized finance rebuilds financial services as permissionless smart contracts that anyone can use without intermediaries. The core primitives are swaps via automated market makers that price assets from a liquidity pool formula, staking that rewards users for locking tokens, and lending markets where deposits earn interest and back over-collateralized loans. Because these protocols are composable, they combine like money legos into complex products.",
+          "content": "## Swaps (AMMs)\n- No order book; a **liquidity pool** and a formula (e.g. `x * y = k`) set the price.\n- Liquidity providers earn fees; traders swap against the pool.\n\n## Staking\n- Lock tokens to secure a network or a protocol and earn rewards/yield.\n\n## Lending\n- Suppliers deposit assets to earn interest; borrowers post **over-collateral** to take loans. Falling collateral can be **liquidated**.\n\n## Composability\n- Protocols call each other, so outputs of one become inputs to another (\"money legos\").\n\n## Pitfall\n- Yields carry real risks: smart-contract bugs, **impermanent loss** for liquidity providers, oracle manipulation, and liquidations. High APY often means high risk.",
+          "resources": [
+            { "label": "Ethereum.org — Decentralized finance (DeFi)", "url": "https://ethereum.org/en/defi/" },
+            { "label": "Ethereum.org — Stablecoins", "url": "https://ethereum.org/en/stablecoins/" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 3
+        }
+      ]
+    }
+  ]
+}

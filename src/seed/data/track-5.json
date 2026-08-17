@@ -1,0 +1,313 @@
+{
+  "title": "Agentic AI & LLMs",
+  "description": "A practical journey from machine-learning fundamentals to shipping real agentic AI products. You will learn how large language models work under the hood, how to build with their APIs, how to ground them in your own data with RAG, and how to design multi-step agents that plan, use tools, and remember state. The track closes with the engineering discipline needed to evaluate, secure, and cost-optimize AI features in production.",
+  "icon": "robot-outline",
+  "order": 5,
+  "stages": [
+    {
+      "title": "AI/ML Foundations",
+      "description": "Before touching an LLM API, build correct mental models for what machine learning is, how neural networks learn, and why the transformer architecture unlocked modern generative AI.",
+      "order": 1,
+      "topics": [
+        {
+          "title": "What ML actually is",
+          "description": "Machine learning is the practice of fitting a function to data instead of hand-coding rules. This topic separates supervised, unsupervised, and reinforcement learning, and clarifies what 'training' and 'inference' really mean so later LLM concepts land on solid ground.",
+          "content": "## What ML actually is\n\n- Traditional software: a human writes explicit rules (`if income > X then ...`). ML: you show examples and an algorithm *learns* the rule by minimizing error.\n- **Three broad families:** supervised (labeled inputs -> outputs, e.g. spam/not-spam), unsupervised (find structure, e.g. clustering customers), reinforcement (learn from reward signals, e.g. game-playing).\n- **Training vs inference:** training adjusts millions of parameters to fit data; inference is running the fixed model on new inputs. LLM chat is inference.\n- **Generalization is the whole point.** A model that memorizes the training set but fails on new data is *overfitting*. We hold out a test set to measure real performance.\n- **Pitfall:** garbage in, garbage out. Model quality is capped by data quality; bias in data becomes bias in predictions.",
+          "resources": [
+            { "label": "Google Machine Learning Crash Course", "url": "https://developers.google.com/machine-learning/crash-course" },
+            { "label": "Hugging Face Learn", "url": "https://huggingface.co/learn" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 1
+        },
+        {
+          "title": "Neural networks intuition",
+          "description": "Neural networks stack simple weighted-sum-plus-nonlinearity units into layers that learn increasingly abstract features. This topic builds intuition for forward passes, loss, gradient descent, and backpropagation without heavy math.",
+          "content": "## Neural networks intuition\n\n- A single **neuron** computes `output = activation(w1*x1 + w2*x2 + ... + b)`. Stack many neurons into **layers**; stack layers into a **network**.\n- The **activation function** (ReLU, sigmoid, GELU) adds non-linearity so the network can model curves, not just straight lines.\n- **Learning loop:** forward pass produces a prediction -> a **loss function** scores how wrong it is -> **backpropagation** computes gradients -> **gradient descent** nudges each weight to reduce loss. Repeat over many batches.\n- **Depth = abstraction.** Early layers learn edges/simple patterns; deeper layers learn composed concepts. This is why 'deep' learning is powerful.\n- **Pitfall:** learning rate matters a lot. Too high and training diverges; too low and it crawls. Vanishing/exploding gradients plague very deep naive networks (later architectures fix this).",
+          "resources": [
+            { "label": "3Blue1Brown: But what is a neural network?", "url": "https://www.3blue1brown.com/topics/neural-networks" },
+            { "label": "Google ML Crash Course: Neural Nets", "url": "https://developers.google.com/machine-learning/crash-course/neural-networks" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 2
+        },
+        {
+          "title": "Transformer architecture (high level)",
+          "description": "The transformer replaced recurrence with self-attention, letting models weigh every token against every other token in parallel. This topic explains attention, multi-head attention, and why this design scales to billions of parameters.",
+          "content": "## Transformer architecture (high level)\n\n- Introduced in the 2017 paper *Attention Is All You Need*. The core idea: **self-attention** lets each token look at all other tokens and decide which ones matter for its meaning.\n- **Attention in one line:** for each token, compute Query, Key, Value vectors; a token's new representation is a weighted blend of all Values, weighted by Query-Key similarity.\n- **Multi-head attention** runs several attention operations in parallel so the model can capture different relationships (syntax, coreference, topic) at once.\n- Unlike older RNNs, transformers process a sequence **in parallel**, which is what makes training on massive data feasible on GPUs.\n- **Decoder-only** models (GPT, Claude, Llama) predict the next token; this simple objective at scale produces the emergent capabilities we call LLMs.\n- **Pitfall:** attention cost grows with the square of sequence length, which is why context windows have limits and long-context inference is expensive.",
+          "resources": [
+            { "label": "The Illustrated Transformer (Jay Alammar)", "url": "https://jalammar.github.io/illustrated-transformer/" },
+            { "label": "Hugging Face: How Transformers Work", "url": "https://huggingface.co/learn/nlp-course/chapter1/4" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 3
+        },
+        {
+          "title": "Tokens, embeddings, context windows",
+          "description": "LLMs do not see words; they see tokens mapped to embedding vectors. This topic explains tokenization, what embeddings encode, and how the context window bounds how much text a model can consider at once, plus the cost implications.",
+          "content": "## Tokens, embeddings, context windows\n\n- **Tokens** are sub-word chunks (e.g. 'tokenization' -> 'token' + 'ization'). A rough rule of thumb: ~4 characters or ~0.75 words per token in English. Billing and limits are counted in tokens.\n- **Embeddings** turn each token into a high-dimensional vector where semantic similarity is geometric proximity. 'king' and 'queen' land near each other; this is the foundation of vector search later.\n- **Context window** = the maximum number of tokens (prompt + response) the model can attend to at once (e.g. 8K, 128K, 200K). Anything beyond it is truncated or must be retrieved.\n- **Practical cost lever:** input + output tokens both cost money and add latency. Trim system prompts, avoid dumping whole documents when a retrieved snippet will do.\n- **Pitfall:** 'lost in the middle' — models often attend best to the start and end of a long context, so placement of key information matters.",
+          "resources": [
+            { "label": "OpenAI Tokenizer", "url": "https://platform.openai.com/tokenizer" },
+            { "label": "OpenAI Docs: Models & context", "url": "https://platform.openai.com/docs/models" }
+          ],
+          "liveSessionLink": "",
+          "assignment": {
+            "description": "Write a short analysis (1-2 pages): take one paragraph of text, run it through a tokenizer, and report the token count, a few examples of how words were split, and how the same text would fit into a 4K vs 128K context window. Explain one cost implication.",
+            "acceptedTypes": ["pdf", "other_link"]
+          },
+          "order": 4
+        }
+      ]
+    },
+    {
+      "title": "Working with LLMs",
+      "description": "Move from theory to building. Learn to steer models with prompts, call hosted and open-source LLM APIs, force structured machine-readable outputs, wire up tool calling, and stream tokens for responsive UX.",
+      "order": 2,
+      "topics": [
+        {
+          "title": "Prompt engineering fundamentals",
+          "description": "A prompt is a program written in natural language. This topic covers the reliable levers — clear instructions, role and context setting, few-shot examples, and chain-of-thought — and the common failure modes that make outputs inconsistent.",
+          "content": "## Prompt engineering fundamentals\n\n- **Be explicit.** State the task, the audience, the format, and the constraints. Vague prompts get vague answers.\n- **Give the model a role and context:** 'You are a senior Python reviewer. Given this diff, list correctness bugs only.'\n- **Few-shot prompting:** include 1-3 worked examples of input -> desired output. This anchors format and style far better than description alone.\n- **Chain-of-thought:** for reasoning tasks, ask the model to work step by step; for extraction tasks, ask for the answer directly to reduce cost.\n- **Structure the prompt:** use delimiters (headings, XML-style tags, or triple backticks) to separate instructions from data so the model cannot confuse them.\n- **Pitfalls:** conflicting instructions, unstated assumptions, and letting user-supplied text override your system instructions (a prompt-injection risk covered in Stage 5).",
+          "resources": [
+            { "label": "OpenAI: Prompt engineering guide", "url": "https://platform.openai.com/docs/guides/prompt-engineering" },
+            { "label": "Anthropic: Prompt engineering overview", "url": "https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/overview" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 1
+        },
+        {
+          "title": "Using LLM APIs (OpenAI, Anthropic Claude, open-source models)",
+          "description": "Learn the shared shape of modern chat APIs — messages, roles, model selection, temperature, and token limits — across OpenAI and Anthropic, and how to run open-source models locally with Ollama or Hugging Face. This is where prompts become working code.",
+          "content": "## Using LLM APIs\n\n- **Common request shape:** a list of `messages`, each with a `role` (`system`, `user`, `assistant`) and content. The system message sets behavior; the conversation is passed back on every call because the API is stateless.\n- **Key parameters:** `model`, `temperature` (0 = deterministic/factual, higher = creative), `max_tokens` (caps the reply). Anthropic and OpenAI differ in field names but share these concepts.\n- **Never hardcode API keys.** Load them from environment variables and keep them server-side; a leaked key is a billable liability.\n- **Open-source path:** run models like Llama or Mistral locally via Ollama, or pull them from the Hugging Face Hub. Trade-off: no per-token cost and full data control, but you manage the hardware.\n- **Pitfall:** handle errors and rate limits (HTTP 429) with retries and backoff; production traffic will hit them.",
+          "resources": [
+            { "label": "OpenAI API Reference", "url": "https://platform.openai.com/docs/api-reference/introduction" },
+            { "label": "Anthropic API: Getting started", "url": "https://docs.anthropic.com/en/api/getting-started" },
+            { "label": "Ollama", "url": "https://ollama.com/" }
+          ],
+          "liveSessionLink": "",
+          "assignment": {
+            "description": "Build a small command-line chatbot that calls a real LLM API (OpenAI, Anthropic, or a local Ollama model), maintains multi-turn conversation history, and reads its API key from an environment variable. Push the code to a public GitHub repo with a README.",
+            "acceptedTypes": ["github_link"]
+          },
+          "order": 2
+        },
+        {
+          "title": "Structured outputs & function/tool calling",
+          "description": "Free-form text is hard to parse; structured outputs make an LLM return validated JSON, and tool calling lets it request actions your code executes. Together they turn a chat model into a reliable component in a software pipeline.",
+          "content": "## Structured outputs & tool calling\n\n- **Structured outputs:** constrain the model to emit JSON matching a schema (JSON Schema / Pydantic). This eliminates fragile string parsing and guarantees your downstream code gets the fields it expects.\n- **Tool (function) calling:** you describe available functions (name, description, parameters) to the model. When useful, the model returns a *request* to call one with arguments — it does not run anything itself.\n- **The loop:** model requests a tool -> your code executes it -> you feed the result back as a new message -> the model uses it to answer. This is the core primitive behind agents (Stage 4).\n- **Good tool descriptions matter as much as prompts.** Clear names and parameter docs dramatically improve when and how correctly the model calls them.\n- **Pitfall:** always validate arguments the model produces before executing — treat them as untrusted input, especially for anything that touches a database, filesystem, or shell.",
+          "resources": [
+            { "label": "OpenAI: Function calling", "url": "https://platform.openai.com/docs/guides/function-calling" },
+            { "label": "Anthropic: Tool use", "url": "https://docs.anthropic.com/en/docs/build-with-claude/tool-use/overview" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 3
+        },
+        {
+          "title": "Streaming responses",
+          "description": "Streaming delivers tokens as they are generated instead of waiting for the full response, which drastically improves perceived latency in chat UIs. This topic covers server-sent events, handling partial output, and where streaming helps versus hurts.",
+          "content": "## Streaming responses\n\n- Instead of one big response, the API sends a stream of incremental chunks (typically **Server-Sent Events**). You render tokens as they arrive, so users see output within a fraction of a second.\n- **Why it matters:** total generation time is unchanged, but *perceived* latency drops sharply — the difference between a frozen screen and a live typewriter effect.\n- **Client handling:** accumulate chunks into the full message, watch for a completion signal, and handle mid-stream errors or user cancellation cleanly.\n- **Trade-offs:** streaming complicates things that need the whole output at once — e.g. validating a complete JSON object or running a moderation check before display. For structured/tool outputs you often want the full response first.\n- **Pitfall:** don't forget to close/flush the connection and stop token generation when the user navigates away, or you keep paying for tokens no one sees.",
+          "resources": [
+            { "label": "OpenAI: Streaming", "url": "https://platform.openai.com/docs/guides/streaming-responses" },
+            { "label": "Anthropic: Streaming messages", "url": "https://docs.anthropic.com/en/docs/build-with-claude/streaming" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "title": "RAG Systems",
+      "description": "Retrieval-Augmented Generation grounds an LLM in your own documents so it can answer with current, private, and citable information. Learn embeddings, vector databases, chunking, and how to assemble a full retrieval pipeline.",
+      "order": 3,
+      "topics": [
+        {
+          "title": "Embeddings & vector search",
+          "description": "Embeddings map text to vectors so that semantically similar text is nearby in space, enabling search by meaning rather than keywords. This topic covers embedding models, cosine similarity, and approximate nearest-neighbor search.",
+          "content": "## Embeddings & vector search\n\n- An **embedding model** converts a chunk of text into a fixed-length vector (e.g. 768 or 1536 numbers) that captures meaning. Similar meaning -> nearby vectors.\n- **Semantic search** beats keyword search: a query for 'how do I reset my password' matches a doc titled 'account recovery steps' even with zero shared keywords.\n- **Similarity metric:** cosine similarity measures the angle between vectors; closer to 1 means more similar. This is what ranks retrieved results.\n- **ANN search:** scanning every vector is slow at scale, so vector databases use Approximate Nearest Neighbor indexes (e.g. HNSW) to find close matches fast with minimal accuracy loss.\n- **Pitfall:** use the *same* embedding model for indexing and querying, and remember embeddings have their own token limits and cost per call.",
+          "resources": [
+            { "label": "OpenAI: Embeddings guide", "url": "https://platform.openai.com/docs/guides/embeddings" },
+            { "label": "Hugging Face: Semantic search", "url": "https://huggingface.co/learn/nlp-course/chapter5/6" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 1
+        },
+        {
+          "title": "Vector databases (Pinecone, Chroma, Weaviate)",
+          "description": "Vector databases store embeddings and serve fast similarity search with metadata filtering. This topic compares managed options like Pinecone against local/open-source choices like Chroma and Weaviate, and covers indexes, namespaces, and metadata.",
+          "content": "## Vector databases\n\n- A vector DB stores embeddings plus **metadata** (source, title, timestamp) and returns the top-k most similar vectors to a query, optionally filtered by metadata.\n- **Chroma:** lightweight, open-source, runs locally or embedded in your app — great for prototyping and learning.\n- **Pinecone:** fully managed and serverless — you skip infrastructure and scale to billions of vectors, at a cost.\n- **Weaviate:** open-source with a rich query layer, hybrid (keyword + vector) search, and self-host or cloud options.\n- **Metadata filtering is essential** for real apps: restrict results to one user's documents, a date range, or a document type before ranking by similarity.\n- **Pitfall:** picking a DB before you know your scale. Start with Chroma locally; migrate to a managed store only when volume, latency SLAs, or team size demand it.",
+          "resources": [
+            { "label": "Chroma Docs", "url": "https://docs.trychroma.com/" },
+            { "label": "Pinecone Docs", "url": "https://docs.pinecone.io/" },
+            { "label": "Weaviate Docs", "url": "https://weaviate.io/developers/weaviate" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 2
+        },
+        {
+          "title": "Chunking strategies",
+          "description": "How you split documents before embedding directly determines retrieval quality. This topic covers fixed-size, recursive, and semantic chunking, the role of overlap, and how chunk size trades off precision against context.",
+          "content": "## Chunking strategies\n\n- Documents must be split into **chunks** small enough to embed and retrieve precisely, but large enough to carry meaning. This step quietly makes or breaks a RAG system.\n- **Fixed-size chunking:** split every N tokens. Simple, but can cut sentences mid-thought.\n- **Recursive/structure-aware chunking:** split on natural boundaries (paragraphs, headings, sentences) first, falling back to size limits. Usually the best default.\n- **Overlap:** repeat a small window of tokens between adjacent chunks so a concept spanning a boundary isn't lost.\n- **Semantic chunking:** group sentences by topic similarity — more expensive, sometimes worth it for dense material.\n- **Trade-off:** small chunks = precise matches but missing context; large chunks = more context but noisier retrieval and higher token cost. Tune to your documents and test.\n- **Pitfall:** stripping structure (tables, code, headings) during ingestion destroys retrievability — preserve it where you can.",
+          "resources": [
+            { "label": "LangChain: Text splitters", "url": "https://python.langchain.com/docs/concepts/text_splitters/" },
+            { "label": "Pinecone: Chunking strategies", "url": "https://www.pinecone.io/learn/chunking-strategies/" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 3
+        },
+        {
+          "title": "Building a RAG pipeline end-to-end",
+          "description": "Assemble the pieces into a working pipeline: ingest and chunk documents, embed and store them, retrieve relevant context for a query, and generate a grounded, cited answer. This topic also covers evaluating and debugging retrieval.",
+          "content": "## Building a RAG pipeline end-to-end\n\n- **Ingestion (offline):** load documents -> clean -> chunk -> embed each chunk -> store vectors + metadata in a vector DB. Do this once (and re-run when sources change).\n- **Query time (online):** embed the user's question -> retrieve top-k similar chunks -> build a prompt that includes those chunks as context -> ask the LLM to answer *using only the provided context* and to cite sources.\n- **Grounding prompt matters:** instruct the model to say 'I don't know' when the context lacks the answer. This is the main defense against hallucination in RAG.\n- **Debugging:** if answers are wrong, inspect what was retrieved first — bad retrieval, not the LLM, is the usual culprit. Fixes: better chunking, more/fewer results, metadata filters, or a re-ranking step.\n- **Evaluate** on real questions: is the right chunk retrieved (retrieval quality) and is the answer faithful to it (generation quality)?\n- **Pitfall:** stale index. If your documents change and you never re-ingest, RAG confidently serves outdated answers.",
+          "resources": [
+            { "label": "LangChain: Build a RAG app tutorial", "url": "https://python.langchain.com/docs/tutorials/rag/" },
+            { "label": "Chroma: Getting started", "url": "https://docs.trychroma.com/getting-started" }
+          ],
+          "liveSessionLink": "",
+          "assignment": {
+            "description": "Build an end-to-end RAG app over a small document set of your choice (e.g. a few PDFs or a docs folder): ingest and chunk, embed into a vector DB such as Chroma, and answer questions with cited sources. Publish the code to GitHub with setup instructions.",
+            "acceptedTypes": ["github_link"]
+          },
+          "order": 4
+        }
+      ]
+    },
+    {
+      "title": "Agentic Systems",
+      "description": "An agent is an LLM that plans, acts through tools, observes results, and loops until a goal is met. Learn what makes a system genuinely agentic, the frameworks that structure these loops, and how to coordinate multiple agents with shared memory and state.",
+      "order": 4,
+      "topics": [
+        {
+          "title": "What makes a system \"agentic\"",
+          "description": "Agentic systems move beyond single-shot generation to autonomous loops of reasoning, action, and observation. This topic defines the agent loop, the difference between a workflow and an agent, and when the added autonomy is actually worth it.",
+          "content": "## What makes a system agentic\n\n- A plain LLM call is one-shot: prompt in, text out. An **agent** runs a loop: decide -> act (call a tool) -> observe the result -> decide again, until the goal is reached.\n- **ReAct pattern:** interleave *reasoning* ('I need the current price') with *acting* (call the price tool) and *observation* (read the result). This lets the model correct course mid-task.\n- **Workflow vs agent:** a workflow follows fixed, predefined steps you code; an agent decides its own steps at runtime. Agents are more flexible but less predictable.\n- **Use agency sparingly.** If a task has known steps, a hardcoded workflow is cheaper, faster, and more reliable. Reach for agents when the path genuinely can't be predetermined.\n- **Pitfalls:** loops that never terminate, runaway tool-call costs, and compounding errors — always cap the number of steps and add stopping conditions.",
+          "resources": [
+            { "label": "Anthropic: Building effective agents", "url": "https://www.anthropic.com/engineering/building-effective-agents" },
+            { "label": "LangGraph: Agent concepts", "url": "https://langchain-ai.github.io/langgraph/concepts/agentic_concepts/" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 1
+        },
+        {
+          "title": "Tool use & multi-step planning",
+          "description": "Agents accomplish real work by calling tools — search, calculators, APIs, code execution — and sequencing those calls into a plan. This topic covers designing tool interfaces, decomposition, and keeping multi-step plans on track.",
+          "content": "## Tool use & multi-step planning\n\n- **Tools are the agent's hands.** Search, database queries, HTTP calls, code execution, sending email — each is a function the model can invoke with structured arguments (builds directly on Stage 2 tool calling).\n- **Planning:** for complex goals the agent decomposes the task ('first find the user, then fetch orders, then summarize'). Some agents plan up front; others plan step-by-step as they observe results.\n- **Design tools carefully:** narrow, well-named, well-documented tools with validated inputs beat one giant do-everything tool. The model chooses tools from their descriptions.\n- **Give feedback in observations:** return clear success/error messages so the agent can retry or change approach instead of failing silently.\n- **Pitfalls:** the model calling the wrong tool, hallucinating tool arguments, or getting stuck repeating a failing call. Guard with input validation, step limits, and human approval for high-stakes actions (deletes, payments, emails).",
+          "resources": [
+            { "label": "LangChain: Tools", "url": "https://python.langchain.com/docs/concepts/tools/" },
+            { "label": "Anthropic: Tool use overview", "url": "https://docs.anthropic.com/en/docs/build-with-claude/tool-use/overview" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 2
+        },
+        {
+          "title": "Frameworks (LangChain, LangGraph, AutoGen concepts)",
+          "description": "Frameworks provide the plumbing for agents so you don't rebuild loops, tool wiring, and state from scratch. This topic compares LangChain's component abstractions, LangGraph's explicit state graphs, and AutoGen's conversational multi-agent model.",
+          "content": "## Agent frameworks\n\n- **LangChain:** a broad toolkit of composable components — model wrappers, prompt templates, tools, retrievers, memory. Great for assembling chains and standard agents quickly.\n- **LangGraph:** models an agent as an explicit **state graph** of nodes and edges. You get fine-grained control over branching, loops, persistence, and human-in-the-loop pauses — better for complex, production-grade flows.\n- **AutoGen (Microsoft):** frames problems as **conversations between agents** (e.g. a coder agent and a reviewer agent) that message each other until done. Strong for collaborative multi-agent setups.\n- **You don't always need a framework.** For simple loops, a plain API call with your own `while` loop is clearer and easier to debug. Adopt a framework when orchestration, state, or observability get painful.\n- **Pitfall:** frameworks add abstraction layers that can hide what the model actually sees. When debugging, log the raw prompts and tool calls underneath.",
+          "resources": [
+            { "label": "LangChain Docs", "url": "https://python.langchain.com/docs/introduction/" },
+            { "label": "LangGraph Docs", "url": "https://langchain-ai.github.io/langgraph/" },
+            { "label": "Microsoft AutoGen", "url": "https://microsoft.github.io/autogen/" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 3
+        },
+        {
+          "title": "Multi-agent orchestration",
+          "description": "Some problems are better solved by several specialized agents than one generalist. This topic covers orchestration patterns — supervisor/worker, pipelines, and debate — plus the coordination and cost challenges multi-agent systems introduce.",
+          "content": "## Multi-agent orchestration\n\n- Instead of one agent doing everything, split work across **specialized agents** (researcher, writer, critic) that each have focused prompts and tools.\n- **Supervisor / orchestrator pattern:** a lead agent decomposes the task and delegates subtasks to worker agents, then combines their outputs. Common and effective.\n- **Pipeline pattern:** agents run in sequence, each transforming the previous one's output (e.g. draft -> edit -> fact-check).\n- **Debate / reflection:** one agent produces, another critiques, improving quality on hard reasoning tasks.\n- **Trade-offs:** more agents means more LLM calls — higher cost and latency — and more ways for coordination to break. Start with one agent; add more only when a single agent clearly can't cope.\n- **Pitfall:** unbounded agent-to-agent chatter. Set clear roles, message limits, and a definite termination condition or costs spiral.",
+          "resources": [
+            { "label": "LangGraph: Multi-agent systems", "url": "https://langchain-ai.github.io/langgraph/concepts/multi_agent/" },
+            { "label": "Anthropic: Building effective agents", "url": "https://www.anthropic.com/engineering/building-effective-agents" }
+          ],
+          "liveSessionLink": "",
+          "assignment": {
+            "description": "Build an agent that solves a multi-step task using at least two tools (e.g. web/search + a calculator or an API), running a reasoning-action loop with a step limit. Optionally split it into a supervisor plus worker agents. Publish the code to GitHub with a short write-up of how the agent decides its steps.",
+            "acceptedTypes": ["github_link", "other_link"]
+          },
+          "order": 4
+        },
+        {
+          "title": "Memory & state in agents",
+          "description": "Because LLM calls are stateless, agents need explicit memory to stay coherent across steps and sessions. This topic covers short-term (context) versus long-term (persisted) memory, summarization, and using vector stores as recall.",
+          "content": "## Memory & state in agents\n\n- LLM APIs are **stateless** — the model remembers nothing between calls. Any 'memory' is state *you* store and re-inject into the prompt.\n- **Short-term memory:** the running conversation and scratchpad kept in the context window. Bounded by context size, so it can't grow forever.\n- **Long-term memory:** facts persisted outside the model (a database or vector store) and retrieved when relevant — e.g. user preferences recalled across sessions. This is RAG applied to an agent's own history.\n- **Summarization/compaction:** when a conversation grows too long, summarize older turns into a compact note to free up context while retaining the gist.\n- **State beyond text:** track task progress, intermediate results, and which tools have run so the agent can resume and avoid repeating work (frameworks like LangGraph persist this for you).\n- **Pitfall:** stuffing everything into context blows the window and cost, and buries the important bits ('lost in the middle'). Store selectively; retrieve what's relevant.",
+          "resources": [
+            { "label": "LangGraph: Memory", "url": "https://langchain-ai.github.io/langgraph/concepts/memory/" },
+            { "label": "LangChain: Memory concepts", "url": "https://python.langchain.com/docs/concepts/memory/" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 5
+        }
+      ]
+    },
+    {
+      "title": "Shipping AI Products",
+      "description": "A demo that works once is not a product. Learn to measure output quality, add guardrails and safety, control cost and latency, and choose deliberately among fine-tuning, prompting, and RAG for real deployments.",
+      "order": 5,
+      "topics": [
+        {
+          "title": "Evaluating LLM output quality",
+          "description": "Non-deterministic outputs mean you can't rely on traditional pass/fail tests alone. This topic covers building evaluation sets, using LLM-as-judge and reference-based metrics, and tracking regressions as you change prompts or models.",
+          "content": "## Evaluating LLM output quality\n\n- LLM outputs are **non-deterministic and open-ended**, so 'does it equal the expected string' rarely works. You need evaluation designed for language.\n- **Build an eval set:** a curated collection of representative inputs with notes on what a good answer looks like. This is your regression suite for prompts and models.\n- **Evaluation methods:** exact/rule-based checks for structured outputs; reference-based similarity where you have a gold answer; **LLM-as-judge** where a strong model scores responses against a rubric for subjective quality.\n- **Track key dimensions:** correctness/faithfulness (especially for RAG), format compliance, safety, and latency/cost.\n- **Evaluate before you ship changes.** Run the eval set whenever you tweak a prompt, swap models, or change retrieval, so you catch regressions instead of shipping them.\n- **Pitfall:** LLM-as-judge has biases (length, position, self-preference). Calibrate it against human ratings before trusting scores.",
+          "resources": [
+            { "label": "OpenAI: Evals", "url": "https://platform.openai.com/docs/guides/evals" },
+            { "label": "Hugging Face: Evaluation", "url": "https://huggingface.co/learn/nlp-course/chapter5/6" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 1
+        },
+        {
+          "title": "Guardrails & safety basics",
+          "description": "Production LLM apps face prompt injection, harmful or off-topic requests, PII leakage, and hallucination. This topic covers input/output filtering, moderation, prompt-injection defenses, and keeping a human in the loop for risky actions.",
+          "content": "## Guardrails & safety basics\n\n- **Guardrails** are the checks around the model that keep it on-policy: validating inputs, filtering outputs, and blocking unsafe actions.\n- **Prompt injection:** untrusted text (user input, a fetched web page, a retrieved document) tries to override your instructions. Defenses: keep system instructions separate and authoritative, never let retrieved content issue commands, and least-privilege the agent's tools.\n- **Moderation:** run inputs and outputs through a moderation/classification step to catch harmful content before it's processed or shown.\n- **PII and secrets:** redact sensitive data before sending to a model and scan outputs so the model doesn't leak what it shouldn't.\n- **Hallucination control:** ground answers in retrieved context (RAG), require citations, and let the model say 'I don't know'.\n- **Human-in-the-loop:** require explicit approval before an agent performs irreversible actions (deleting data, sending money, emailing customers).\n- **Pitfall:** trusting the model to police itself. Guardrails must live in your code around the model, not only in the prompt.",
+          "resources": [
+            { "label": "OpenAI: Moderation guide", "url": "https://platform.openai.com/docs/guides/moderation" },
+            { "label": "OWASP Top 10 for LLM Applications", "url": "https://owasp.org/www-project-top-10-for-large-language-model-applications/" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 2
+        },
+        {
+          "title": "Cost & latency optimization",
+          "description": "Token-based pricing and generation time make cost and latency first-class engineering concerns. This topic covers model selection, prompt caching, shorter prompts, caching, batching, and streaming to keep apps fast and affordable at scale.",
+          "content": "## Cost & latency optimization\n\n- **Cost scales with tokens** (input + output) and with model size. The biggest lever is often using a smaller/cheaper model for easy tasks and reserving the flagship model for hard ones (a routing strategy).\n- **Trim the prompt:** shorter system prompts, retrieve only the chunks you need, and cap `max_tokens`. Every wasted token is paid on every call.\n- **Prompt caching:** providers can cache a stable prefix (system prompt, few-shot examples, long context) so repeated calls are cheaper and faster.\n- **Cache results:** for identical or near-identical requests, serve a stored answer instead of calling the model again.\n- **Latency levers:** stream tokens for perceived speed, run independent calls in parallel, and prefer fewer round-trips (each agent step is another API call).\n- **Pitfall:** premature optimization. Measure real token usage and latency first, then optimize the hot path — don't guess.",
+          "resources": [
+            { "label": "Anthropic: Prompt caching", "url": "https://docs.anthropic.com/en/docs/build-with-claude/prompt-caching" },
+            { "label": "OpenAI: Production best practices", "url": "https://platform.openai.com/docs/guides/production-best-practices" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 3
+        },
+        {
+          "title": "Fine-tuning vs. prompting vs. RAG — when to use which",
+          "description": "These three approaches solve different problems and are often combined. This topic gives a decision framework: prompting for behavior, RAG for knowledge, and fine-tuning for style or format at scale, along with their costs and trade-offs.",
+          "content": "## Fine-tuning vs. prompting vs. RAG\n\n- **Prompting** (including few-shot): change behavior by changing instructions. Cheapest and fastest to iterate. Always the first thing to try.\n- **RAG:** inject external, current, or private *knowledge* at query time via retrieval. Use when the model needs facts it wasn't trained on, when data changes often, or when you need citations. Doesn't change the model's skills, just what it knows in the moment.\n- **Fine-tuning:** further-train the model on your examples to bake in a *style, format, or task* it should always follow. Use when prompting can't reliably get the behavior and you have enough quality examples. Costs data prep, training, and hosting.\n- **Decision heuristic:** need different behavior? prompt. Need up-to-date or private facts? RAG. Need consistent format/tone/domain skill at scale, and prompting isn't enough? fine-tune. These combine — a fine-tuned model can still use RAG.\n- **Pitfall:** reaching for fine-tuning to add knowledge. Fine-tuning teaches *how* to respond, not *what* facts to know — that's RAG's job. Mixing them up wastes time and money.",
+          "resources": [
+            { "label": "OpenAI: Fine-tuning guide", "url": "https://platform.openai.com/docs/guides/fine-tuning" },
+            { "label": "Anthropic: RAG vs fine-tuning context", "url": "https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/overview" }
+          ],
+          "liveSessionLink": "",
+          "assignment": {
+            "description": "Pick a realistic product scenario (e.g. an internal support assistant or a coding helper) and write a 1-2 page decision analysis recommending prompting, RAG, fine-tuning, or a combination. Justify the choice against cost, data freshness, maintenance, and quality trade-offs.",
+            "acceptedTypes": ["pdf", "other_link"]
+          },
+          "order": 4
+        }
+      ]
+    }
+  ]
+}

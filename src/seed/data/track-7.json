@@ -1,0 +1,229 @@
+{
+  "title": "Essential Developer Toolkit",
+  "description": "A capstone track covering the professional skills that turn a coder into an engineer: writing clean, reviewable code, understanding how scalable systems are designed, building a solid testing and CI workflow, and preparing for the job market. Each stage is practical and portfolio-ready, grounded in widely accepted industry practices.",
+  "icon": "toolbox-outline",
+  "order": 7,
+  "stages": [
+    {
+      "title": "Engineering Practices",
+      "description": "The day-to-day habits that separate professional engineers from beginners: readable code, respectful reviews, clear history, and useful documentation.",
+      "order": 1,
+      "topics": [
+        {
+          "title": "Clean code principles",
+          "description": "Clean code is code that other people (including future you) can read and change safely. This topic covers naming, small single-purpose functions, avoiding duplication, and reducing nesting so intent is obvious. You will learn to spot common code smells and refactor them.",
+          "content": "## Clean Code Principles\n- **Meaningful names**: identifiers should reveal intent (`elapsedTimeInDays`, not `d`).\n- **Small functions**: do one thing, ideally under ~20 lines and one level of abstraction.\n- **DRY**: extract duplicated logic, but avoid premature abstraction (a wrong abstraction costs more than duplication).\n- **Guard clauses**: return early to flatten deep `if/else` pyramids.\n- **Comments explain _why_, not _what_** — the code itself should make the _what_ obvious.\n- **Pitfall**: long parameter lists and boolean flags usually mean a function is doing too much; split it.",
+          "resources": [
+            { "label": "Refactoring.Guru — Code Smells", "url": "https://refactoring.guru/refactoring/smells" },
+            { "label": "clean-code-javascript (GitHub)", "url": "https://github.com/ryanmcdermott/clean-code-javascript" }
+          ],
+          "liveSessionLink": "",
+          "assignment": {
+            "description": "Take the provided messy code sample or a file from one of your own projects and refactor it applying at least four clean-code principles: rename unclear identifiers, extract functions, remove duplication, and replace nested conditionals with guard clauses. Push it to a repository with a short note explaining each change.",
+            "acceptedTypes": ["github_link"]
+          },
+          "order": 1
+        },
+        {
+          "title": "Code review etiquette",
+          "description": "Code review is where quality and knowledge-sharing happen, but it only works when it stays respectful and focused. This topic covers how to give feedback that critiques the change and not the coder, how to keep pull requests small, and how to receive feedback gracefully as an author.",
+          "content": "## Code Review Etiquette\n- **Review the code, not the coder**: use questions and \"we\" rather than commands.\n- **Small PRs get better reviews** — aim for under ~400 lines; huge diffs get rubber-stamped.\n- **Separate blocking from optional**: prefix minor suggestions with `nit:` so authors know what is required.\n- **Explain the why**: link to a style guide or doc instead of just saying \"this is wrong\".\n- **As an author**: reply to every comment, don't take feedback personally, and keep the description clear.\n- **Pitfall**: bikeshedding over formatting — automate it with linters/formatters so reviews focus on logic.",
+          "resources": [
+            { "label": "Google Engineering Practices — Code Review", "url": "https://google.github.io/eng-practices/review/" },
+            { "label": "thoughtbot Code Review Guide (GitHub)", "url": "https://github.com/thoughtbot/guides/tree/main/code-review" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 2
+        },
+        {
+          "title": "Writing good commit messages & PRs",
+          "description": "A clean Git history and a well-written pull request make a codebase easy to understand, debug, and revert. This topic covers imperative commit subjects, the Conventional Commits format, atomic commits, and how to write a PR description that gives reviewers the context they need.",
+          "content": "## Commit Messages & PRs\n- **Subject line**: imperative mood, <= 50 chars, capitalized, no trailing period (`Add retry to upload`).\n- **Body**: wrap at ~72 chars and explain _what_ and _why_, not _how_.\n- **Conventional Commits**: `type(scope): description` (e.g. `feat(auth): add OAuth login`) enables automated changelogs and semver.\n- **Atomic commits**: one logical change each — easier to review, revert, and `git bisect`.\n- **PR description**: state the intent, link the issue, describe how you tested, and add screenshots for UI.\n- **Pitfall**: commits like `fix`, `wip`, or `stuff` make `git log` and `git blame` useless.",
+          "resources": [
+            { "label": "Conventional Commits v1.0.0", "url": "https://www.conventionalcommits.org/en/v1.0.0/" },
+            { "label": "How to Write a Git Commit Message (cbea.ms)", "url": "https://cbea.ms/git-commit/" },
+            { "label": "GitHub Docs — About Pull Requests", "url": "https://docs.github.com/en/pull-requests/collaborating-with-pull-requests-and-issues" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 3
+        },
+        {
+          "title": "Technical documentation",
+          "description": "Good documentation lets people use and contribute to a project without reading every line of code. This topic introduces the Diataxis model for organizing docs, the habit of keeping docs in the repo next to the code, and what makes a README the effective front door of a project.",
+          "content": "## Technical Documentation\n- **Diataxis framework**: split docs into tutorials, how-to guides, reference, and explanation — each serves a different reader need.\n- **Write for the reader**: state prerequisites, give runnable examples, and provide a clear getting-started path.\n- **Docs live with code**: version them in the repo so they update in the same PR as the change.\n- **README is the front door**: what it does, how to install, how to run, and how to contribute.\n- **Pitfall**: outdated docs are worse than none — treat doc updates as part of the definition of \"done\".",
+          "resources": [
+            { "label": "Diataxis Documentation Framework", "url": "https://diataxis.fr/" },
+            { "label": "Write the Docs — Documentation Guide", "url": "https://www.writethedocs.org/guide/" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "title": "System Design Basics",
+      "description": "An introduction to how real systems handle growth: the vocabulary of scalability, spreading load across servers, using caches wisely, and putting it all together to design a small system end to end.",
+      "order": 2,
+      "topics": [
+        {
+          "title": "Scalability concepts",
+          "description": "Scalability is a system's ability to handle more load without falling over. This topic explains vertical vs horizontal scaling, the difference between latency and throughput, why stateless services scale more easily, and how the CAP theorem frames the trade-offs distributed systems must make.",
+          "content": "## Scalability Concepts\n- **Vertical scaling** (a bigger machine) is simple but capped; **horizontal scaling** (more machines) is elastic but needs statelessness.\n- **Latency vs throughput**: latency is time per request; throughput is requests per second — optimize the one that matters.\n- **Stateless services** scale horizontally easily; push session/state into a shared store (Redis, a database).\n- **Find the bottleneck first**: measure before scaling — the database is usually the first limit.\n- **CAP theorem**: under a network partition you trade consistency against availability.\n- **Pitfall**: premature scaling — most systems never reach web scale, so profile real load first.",
+          "resources": [
+            { "label": "System Design Primer (GitHub)", "url": "https://github.com/donnemartin/system-design-primer" },
+            { "label": "roadmap.sh — System Design", "url": "https://roadmap.sh/system-design" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 1
+        },
+        {
+          "title": "Load balancing",
+          "description": "A load balancer spreads incoming traffic across multiple servers so no single one is overwhelmed, improving both throughput and availability. This topic covers Layer 4 vs Layer 7 balancing, common distribution algorithms, health checks, and the trade-offs of sticky sessions.",
+          "content": "## Load Balancing\n- A **load balancer** distributes traffic across servers to improve throughput and availability.\n- **Layer 4** (TCP/UDP) balancing is fast; **Layer 7** (HTTP) can route by path, header, or cookie.\n- **Algorithms**: round robin, least connections, and IP hash (for sticky sessions).\n- **Health checks** remove unhealthy nodes automatically; the balancer itself needs redundancy so it isn't a single point of failure.\n- **Sticky sessions** pin a user to one server — avoid them when you can keep services stateless.\n- **Examples**: Nginx, HAProxy, and AWS ELB/ALB.",
+          "resources": [
+            { "label": "System Design Primer — Load Balancer", "url": "https://github.com/donnemartin/system-design-primer#load-balancer" },
+            { "label": "NGINX — What Is Load Balancing?", "url": "https://www.nginx.com/resources/glossary/load-balancing/" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 2
+        },
+        {
+          "title": "Caching strategies",
+          "description": "Caching stores frequently used data closer to where it's needed so the system does less repeated work. This topic covers cache-aside, write-through and write-back patterns, TTL and eviction policies, the different cache layers, and why invalidation is one of the hardest problems in computing.",
+          "content": "## Caching Strategies\n- **Cache-aside (lazy loading)**: the app checks the cache, and on a miss reads the DB and populates it — the most common pattern.\n- **Write-through** writes to cache and DB together (fresh but slower writes); **write-back** writes to cache first (fast but riskier).\n- **TTL & eviction**: set expiries and use LRU/LFU when memory fills.\n- **Invalidation is hard** — stale data is the classic bug; invalidate on writes or use short TTLs.\n- **Layers**: browser, CDN, application (Redis/Memcached), and database query cache.\n- **Pitfall**: caching everything hides bugs and risks cache stampedes — add jitter and locks for hot keys.",
+          "resources": [
+            { "label": "System Design Primer — Cache", "url": "https://github.com/donnemartin/system-design-primer#cache" },
+            { "label": "AWS — Caching Overview", "url": "https://aws.amazon.com/caching/" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 3
+        },
+        {
+          "title": "Designing a simple system (URL shortener) end-to-end",
+          "description": "This topic walks through designing a URL shortener from requirements to a scalable architecture. You will define the API, choose a short-code encoding scheme, pick a data model, and layer in caching and load balancing — practicing the same structured approach used in system design interviews.",
+          "content": "## Designing a URL Shortener\n- **Requirements**: shorten a long URL to a short code and redirect on lookup; the workload is read-heavy (roughly 100:1 reads to writes).\n- **Core API**: `POST /shorten` returns a short code; `GET /{code}` issues a 301/302 redirect.\n- **Encoding**: map an auto-increment ID to base62 (`[a-zA-Z0-9]`) for short unique codes, or hash and check for collisions.\n- **Storage**: a key-value store maps `code -> longUrl` and is indexed by code for O(1) lookup.\n- **Scale**: cache hot codes in Redis, put a CDN/load balancer in front, and shard the DB by code.\n- **Extras**: custom aliases, expiry, and click analytics; handle collisions and invalid URLs.",
+          "resources": [
+            { "label": "System Design Primer (GitHub)", "url": "https://github.com/donnemartin/system-design-primer" },
+            { "label": "roadmap.sh — System Design", "url": "https://roadmap.sh/system-design" }
+          ],
+          "liveSessionLink": "",
+          "assignment": {
+            "description": "Write a 1-2 page system design document for a URL shortener covering the requirements, the API, the short-code encoding scheme, the data model, and how you would scale it with caching and load balancing. Include a simple architecture diagram.",
+            "acceptedTypes": ["pdf", "other_link"]
+          },
+          "order": 4
+        }
+      ]
+    },
+    {
+      "title": "Testing & Quality",
+      "description": "How professionals keep software working as it changes: the different levels of automated tests, the test-first discipline of TDD, and wiring tests into continuous integration so regressions are caught automatically.",
+      "order": 3,
+      "topics": [
+        {
+          "title": "Unit vs integration vs E2E testing",
+          "description": "Automated tests come in layers, each with different speed, scope, and cost. This topic explains unit, integration, and end-to-end tests, introduces the test pyramid as a guide for how many of each to write, and warns against the slow, flaky \"ice cream cone\" anti-pattern.",
+          "content": "## Unit vs Integration vs E2E\n- **Unit tests**: one function or class in isolation with dependencies mocked — fast, run in milliseconds, and most numerous.\n- **Integration tests**: several units together (e.g. a service plus a real database) — catch wiring and config bugs.\n- **E2E tests**: the full system through the UI or API as a user would — slow, more brittle, and fewest in number.\n- **Test pyramid**: many unit, fewer integration, few E2E — inverting it (the \"ice cream cone\") is slow and flaky.\n- **Good tests** are fast, isolated, repeatable, and test behavior rather than implementation.\n- **Pitfall**: over-mocking a unit test can make it pass while the real integration is broken.",
+          "resources": [
+            { "label": "Martin Fowler — The Practical Test Pyramid", "url": "https://martinfowler.com/articles/practical-test-pyramid.html" },
+            { "label": "freeCodeCamp — Types of Software Testing", "url": "https://www.freecodecamp.org/news/types-of-software-testing/" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 1
+        },
+        {
+          "title": "Test-driven development basics",
+          "description": "Test-driven development (TDD) means writing a failing test before the code that makes it pass. This topic covers the Red-Green-Refactor cycle, how writing tests first clarifies requirements and produces more decoupled designs, and the importance of testing behavior rather than internals.",
+          "content": "## Test-Driven Development\n- **Red-Green-Refactor**: write a failing test, write the minimum code to pass it, then clean up — and repeat.\n- **Tests first** clarify requirements and force a testable, decoupled design.\n- **Small steps**: one behavior per cycle keeps the feedback loop tight.\n- **Refactor safely**: the passing tests are your safety net when improving structure.\n- **Test behavior, not internals**, so refactors don't break your tests.\n- **Pitfall**: writing tests after the fact tempts you to test what the code does instead of what it should do.",
+          "resources": [
+            { "label": "Martin Fowler — Test Driven Development", "url": "https://martinfowler.com/bliki/TestDrivenDevelopment.html" },
+            { "label": "Jest — Getting Started", "url": "https://jestjs.io/docs/getting-started" }
+          ],
+          "liveSessionLink": "",
+          "assignment": {
+            "description": "Using the Red-Green-Refactor cycle, build a small module (for example a string calculator or FizzBuzz) test-first. Commit after each red and green step so your history shows the TDD process, then push the repository with its passing test suite.",
+            "acceptedTypes": ["github_link"]
+          },
+          "order": 2
+        },
+        {
+          "title": "CI-integrated testing",
+          "description": "Continuous integration runs your test suite automatically on every push so breakage is caught within minutes. This topic covers typical pipeline stages, blocking merges on green checks, keeping the pipeline fast, and dealing with flaky tests that erode trust in the suite.",
+          "content": "## CI-Integrated Testing\n- **Continuous Integration**: every push runs the test suite automatically so breakage is caught in minutes.\n- **Pipeline stages**: install dependencies, lint, run unit and integration tests, build, and report coverage.\n- **Fail fast & block merges**: require green checks before code can merge to the main branch.\n- **Keep it fast**: parallelize jobs, cache dependencies, and split slow E2E tests into a separate job.\n- **Tools**: GitHub Actions, GitLab CI, and CircleCI — config lives in the repo (e.g. `.github/workflows`).\n- **Pitfall**: flaky tests erode trust; quarantine and fix them instead of re-running until they pass.",
+          "resources": [
+            { "label": "GitHub Docs — Building and Testing", "url": "https://docs.github.com/en/actions/automating-builds-and-tests" },
+            { "label": "Martin Fowler — Continuous Integration", "url": "https://martinfowler.com/articles/continuousIntegration.html" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 3
+        }
+      ]
+    },
+    {
+      "title": "Career Prep",
+      "description": "Turning your skills into a job: assembling a portfolio that proves what you can do, writing READMEs that make projects shine, performing well in technical interviews, and contributing to open source for real-world experience.",
+      "order": 4,
+      "topics": [
+        {
+          "title": "Building a portfolio",
+          "description": "A portfolio is concrete proof of what you can build, and a few polished projects beat a long list of tutorial follow-alongs. This topic covers choosing projects that show range, giving each a live demo and clean repo, curating your GitHub profile, and tying it together with a personal site.",
+          "content": "## Building a Portfolio\n- **Show, don't tell**: three to five polished projects beat a long list of tutorial clones.\n- **Each project needs**: a live demo, source code, and a README explaining the problem and your role.\n- **Variety**: show range (frontend, backend, a full-stack app) and at least one thing you took to production.\n- **Clean GitHub**: pin your best repos, keep clear commit history, and hide dead or experimental repos.\n- **A personal site** ties it together: about, projects, contact, and a resume link.\n- **Pitfall**: unfinished half-projects hurt more than they help — polish a few completely.",
+          "resources": [
+            { "label": "freeCodeCamp — How to Build a Developer Portfolio", "url": "https://www.freecodecamp.org/news/how-to-build-a-developer-portfolio/" },
+            { "label": "roadmap.sh — Developer Roadmaps", "url": "https://roadmap.sh/" }
+          ],
+          "liveSessionLink": "",
+          "assignment": {
+            "description": "Create or update a personal portfolio site featuring at least three completed projects, each with a live demo link and a source repository. Submit both the deployed site URL and the portfolio's source repository.",
+            "acceptedTypes": ["github_link", "other_link"]
+          },
+          "order": 1
+        },
+        {
+          "title": "Writing a strong README",
+          "description": "The README is the first thing anyone sees on a repo, and a clear one is the difference between a project people use and one they ignore. This topic covers the essential sections, making setup instructions genuinely runnable, using badges for quick signal, and keeping the whole thing scannable.",
+          "content": "## Writing a Strong README\n- **Lead with what & why**: a one-line description, then the problem it solves.\n- **Essential sections**: features, tech stack, install/setup, usage examples, and a screenshot or demo GIF.\n- **Make it runnable**: copy-pasteable commands that actually work from a fresh clone.\n- **Add badges** (build, coverage, license) for quick signal, plus Contributing and License sections.\n- **Keep it scannable**: headings, code blocks, and short paragraphs.\n- **Pitfall**: assuming context — a newcomer should get from clone to running in minutes.",
+          "resources": [
+            { "label": "makeareadme.com", "url": "https://www.makeareadme.com/" },
+            { "label": "Awesome README (GitHub)", "url": "https://github.com/matiassingers/awesome-readme" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 2
+        },
+        {
+          "title": "Mock technical interviews",
+          "description": "Technical interviews test how you think, not just whether you reach the answer. This topic covers thinking out loud, using a structured approach to break down problems, analyzing time and space complexity, and preparing STAR stories for the behavioral rounds.",
+          "content": "## Mock Technical Interviews\n- **Think out loud**: interviewers grade your problem-solving process, not just the final answer.\n- **Use a framework**: clarify the question, state examples and edge cases, discuss a brute-force approach, then optimize.\n- **Analyze complexity**: state time and space Big-O and justify the trade-offs.\n- **Practice live** with a peer or a platform — coding while talking is a separate skill from solving alone.\n- **Behavioral rounds**: prepare STAR (Situation, Task, Action, Result) stories.\n- **Pitfall**: jumping to code before clarifying requirements, or ignoring the interviewer's hints.",
+          "resources": [
+            { "label": "Coding Interview University (GitHub)", "url": "https://github.com/jwasham/coding-interview-university" },
+            { "label": "roadmap.sh — Developer Roadmaps", "url": "https://roadmap.sh/" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 3
+        },
+        {
+          "title": "Contributing to open source",
+          "description": "Contributing to open source gives you real-world code review, collaboration experience, and public proof of your work. This topic covers starting small with good-first-issues, reading a project's contributing guidelines, the fork-branch-PR workflow, and being a good citizen in a shared codebase.",
+          "content": "## Contributing to Open Source\n- **Start small**: docs fixes, tests, and issues labeled `good first issue` build familiarity.\n- **Read first**: check `CONTRIBUTING.md` and the code of conduct, and open an issue before a large PR.\n- **Workflow**: fork, branch, commit, push, then open a PR against upstream; keep the PR focused.\n- **Be a good citizen**: follow the project's style, respond to review feedback, and be patient with maintainers.\n- **Why it helps**: real-world code review, portfolio proof, and a professional network.\n- **Pitfall**: dumping a huge unsolicited PR — align with maintainers first to avoid wasted work.",
+          "resources": [
+            { "label": "Open Source Guides — How to Contribute", "url": "https://opensource.guide/how-to-contribute/" },
+            { "label": "First Contributions (GitHub)", "url": "https://github.com/firstcontributions/first-contributions" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 4
+        }
+      ]
+    }
+  ]
+}

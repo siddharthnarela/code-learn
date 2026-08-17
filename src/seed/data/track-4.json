@@ -1,0 +1,348 @@
+{
+  "title": "DevOps & Cloud",
+  "description": "Learn to build, ship, and operate modern software from the command line up to the cloud. This track moves from Linux fundamentals and containers through Kubernetes orchestration, CI/CD pipelines, AWS platform services, and production observability. By the end you can package an app, automate its delivery, deploy it to the cloud, and keep it healthy.",
+  "icon": "cloud-outline",
+  "order": 4,
+  "stages": [
+    {
+      "title": "Linux & CLI",
+      "description": "Get fluent on the command line, the foundation every DevOps tool builds on. You will navigate the filesystem, manage permissions and processes, write shell scripts, and administer remote servers over SSH.",
+      "order": 1,
+      "topics": [
+        {
+          "title": "Filesystem & permissions",
+          "description": "The Linux filesystem is a single tree rooted at /, and every file has an owner, a group, and a permission mode. Understanding read/write/execute bits and how they apply to user, group, and others is essential before you touch a server. Getting permissions wrong is one of the most common causes of broken deploys and security holes.",
+          "content": "## Navigating and inspecting\n- `pwd`, `ls -la`, `cd`, `tree` to explore; everything hangs off `/`.\n- Key dirs: `/etc` (config), `/var/log` (logs), `/home`, `/tmp`, `/usr/bin`.\n\n## Permissions\n- Mode shown as `-rwxr-xr--`: owner rwx, group r-x, others r--.\n- Octal: r=4, w=2, x=1. `chmod 640 file.conf`.\n- `chown user:group file`, `chmod +x deploy.sh`.\n\n```bash\nchmod 600 ~/.ssh/id_rsa   # private keys must be owner-only\n```\n\n**Pitfall:** `chmod 777` is almost never correct; it makes a file world-writable. Directories need the `x` bit to be entered, not just `r`.",
+          "resources": [
+            { "label": "chmod man page (die.net)", "url": "https://linux.die.net/man/1/chmod" },
+            { "label": "freeCodeCamp: Linux file permissions", "url": "https://www.freecodecamp.org/news/linux-file-permissions-chmod-chown/" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 1
+        },
+        {
+          "title": "Shell scripting",
+          "description": "Shell scripts automate the repetitive commands you would otherwise type by hand. Bash gives you variables, conditionals, loops, and functions to string commands together into reliable, repeatable tools. Almost every deploy script, entrypoint, and CI step you will meet is shell under the hood.",
+          "content": "## Anatomy of a script\n```bash\n#!/usr/bin/env bash\nset -euo pipefail   # exit on error, unset vars, pipe failures\n\nname=${1:-world}\nfor i in 1 2 3; do\n  echo \"Hello $name ($i)\"\ndone\n```\n\n## Essentials\n- Variables: `x=5` (no spaces), use `\"$x\"` quoted to be safe.\n- Conditionals: `if [ -f file ]; then ... fi`.\n- Exit codes: `0` = success; check with `$?`.\n\n**Pitfall:** always quote variables (`\"$var\"`) to survive spaces, and start scripts with `set -euo pipefail` so failures stop the script instead of silently continuing.",
+          "resources": [
+            { "label": "GNU Bash Reference Manual", "url": "https://www.gnu.org/software/bash/manual/bash.html" },
+            { "label": "freeCodeCamp: Bash scripting tutorial", "url": "https://www.freecodecamp.org/news/bash-scripting-tutorial-linux-shell-script-and-command-line-for-beginners/" }
+          ],
+          "liveSessionLink": "",
+          "assignment": {
+            "description": "Write a Bash script that backs up a given directory into a timestamped .tar.gz, logs each run to a file, and exits non-zero with a clear message if the source directory does not exist. Submit the script in a GitHub repo with a short README.",
+            "acceptedTypes": ["github_link"]
+          },
+          "order": 2
+        },
+        {
+          "title": "Process management",
+          "description": "A running program is a process with a PID, a parent, and a state. Knowing how to list, inspect, prioritize, and kill processes lets you diagnose a hung server or a runaway CPU hog. Signals like SIGTERM and SIGKILL are how you ask processes to stop gracefully or forcefully.",
+          "content": "## Seeing what runs\n- `ps aux`, `top`, `htop` for live views.\n- `ps aux | grep node` to find a specific process.\n\n## Controlling processes\n- `kill -TERM <pid>` asks nicely; `kill -9 <pid>` (SIGKILL) forces it.\n- `&` runs in background; `jobs`, `fg`, `bg` manage them.\n- `nohup cmd &` or `systemd` keeps things running after logout.\n\n```bash\nkill -TERM $(pgrep -f myapp)\n```\n\n**Pitfall:** reach for SIGTERM first so the app can flush and clean up; SIGKILL (-9) gives it no chance and can corrupt state. Use `systemctl status <svc>` for services managed by systemd.",
+          "resources": [
+            { "label": "ps man page (die.net)", "url": "https://linux.die.net/man/1/ps" },
+            { "label": "signal(7) man page (die.net)", "url": "https://linux.die.net/man/7/signal" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 3
+        },
+        {
+          "title": "SSH & remote servers",
+          "description": "SSH is the encrypted channel you use to log into and control remote machines. Key-based authentication replaces passwords with a keypair, which is both safer and required for automation. You will also use scp/rsync to move files and SSH config to manage many hosts cleanly.",
+          "content": "## Connecting\n- `ssh user@host` — password or key auth.\n- Generate a key: `ssh-keygen -t ed25519 -C \"you@example.com\"`.\n- Copy the public key: `ssh-copy-id user@host`.\n\n## Quality of life\n- `~/.ssh/config` aliases hosts:\n```\nHost prod\n  HostName 203.0.113.10\n  User deploy\n  IdentityFile ~/.ssh/id_ed25519\n```\n- Move files: `scp file prod:/tmp` or `rsync -avz dir/ prod:/srv/`.\n\n**Pitfall:** never commit private keys; keep `~/.ssh` at `700` and keys at `600`. Disable password login on servers once keys work.",
+          "resources": [
+            { "label": "ssh man page (die.net)", "url": "https://linux.die.net/man/1/ssh" },
+            { "label": "freeCodeCamp: How SSH works", "url": "https://www.freecodecamp.org/news/the-ultimate-guide-to-ssh-setting-up-ssh-keys/" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "title": "Containers",
+      "description": "Containers package an app with everything it needs so it runs the same everywhere. In this stage you learn Docker end to end: running images, writing Dockerfiles, orchestrating multi-service apps with Compose, and shrinking images for fast, secure deploys.",
+      "order": 2,
+      "topics": [
+        {
+          "title": "Docker fundamentals",
+          "description": "Docker runs applications inside lightweight, isolated containers built from images. Unlike a virtual machine, a container shares the host kernel, so it starts in milliseconds and uses far fewer resources. Learning the image/container/registry model is the gateway to modern deployment.",
+          "content": "## Core concepts\n- **Image**: read-only template; **container**: a running instance of an image.\n- **Registry**: where images live (Docker Hub, ECR, GHCR).\n\n## Everyday commands\n```bash\ndocker run -d -p 8080:80 --name web nginx\ndocker ps          # running containers\ndocker logs web    # view output\ndocker exec -it web sh   # shell inside\ndocker stop web && docker rm web\n```\n\n**Pitfall:** containers are ephemeral — data written inside is lost when removed. Use volumes (`-v data:/var/lib/...`) for anything you must keep, and remember `-p host:container` maps ports.",
+          "resources": [
+            { "label": "Docker docs: Get started", "url": "https://docs.docker.com/get-started/" },
+            { "label": "Docker docs: docker run reference", "url": "https://docs.docker.com/reference/cli/docker/container/run/" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 1
+        },
+        {
+          "title": "Writing Dockerfiles",
+          "description": "A Dockerfile is a recipe that builds a reproducible image layer by layer. Each instruction (FROM, COPY, RUN, CMD) creates a cached layer, so ordering them well makes builds fast. A good Dockerfile is the difference between a 1.2GB image that rebuilds in 5 minutes and a 90MB one that rebuilds in seconds.",
+          "content": "## A typical Node Dockerfile\n```dockerfile\nFROM node:20-alpine\nWORKDIR /app\nCOPY package*.json ./\nRUN npm ci --omit=dev\nCOPY . .\nEXPOSE 3000\nCMD [\"node\", \"server.js\"]\n```\n\n## Why this order\n- Copy `package*.json` and install **before** copying source so dependency layers stay cached when only code changes.\n- `CMD` sets the default process; `ENTRYPOINT` for wrappers.\n\n**Pitfall:** copying everything first (`COPY . .` before install) busts the cache on every code change. Add a `.dockerignore` to keep `node_modules` and `.git` out of the build context.",
+          "resources": [
+            { "label": "Docker docs: Dockerfile reference", "url": "https://docs.docker.com/reference/dockerfile/" },
+            { "label": "Docker docs: Building best practices", "url": "https://docs.docker.com/build/building/best-practices/" }
+          ],
+          "liveSessionLink": "",
+          "assignment": {
+            "description": "Containerize a small web app of your choice with a Dockerfile and a .dockerignore. It must build cleanly, expose a port, and run with a single docker run command. Submit a GitHub repo including the Dockerfile and instructions.",
+            "acceptedTypes": ["github_link"]
+          },
+          "order": 2
+        },
+        {
+          "title": "Docker Compose",
+          "description": "Real apps are rarely a single container — you need a database, a cache, maybe a worker. Docker Compose defines all of them in one YAML file and starts them together with one command. It is the standard way to run a full stack locally and in simple deployments.",
+          "content": "## compose.yaml\n```yaml\nservices:\n  web:\n    build: .\n    ports:\n      - \"3000:3000\"\n    depends_on: [db]\n    environment:\n      DATABASE_URL: postgres://app:secret@db:5432/app\n  db:\n    image: postgres:16\n    environment:\n      POSTGRES_PASSWORD: secret\n    volumes:\n      - dbdata:/var/lib/postgresql/data\nvolumes:\n  dbdata:\n```\n\n## Commands\n- `docker compose up -d`, `docker compose logs -f`, `docker compose down`.\n- Services reach each other by name (`db`) on an internal network.\n\n**Pitfall:** `depends_on` waits for start, not readiness — add a healthcheck or retry logic so `web` does not connect before `db` is accepting connections.",
+          "resources": [
+            { "label": "Docker docs: Compose overview", "url": "https://docs.docker.com/compose/" },
+            { "label": "Docker docs: Compose file reference", "url": "https://docs.docker.com/reference/compose-file/" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 3
+        },
+        {
+          "title": "Image optimization",
+          "description": "Smaller images pull faster, deploy quicker, and expose a smaller attack surface. Multi-stage builds let you compile in a heavy toolchain image but ship only the runtime artifacts. Choosing slim base images and cleaning up layers can cut image size by 90 percent.",
+          "content": "## Multi-stage build\n```dockerfile\nFROM node:20 AS build\nWORKDIR /app\nCOPY package*.json ./\nRUN npm ci\nCOPY . .\nRUN npm run build\n\nFROM node:20-alpine\nWORKDIR /app\nCOPY --from=build /app/dist ./dist\nCOPY package*.json ./\nRUN npm ci --omit=dev\nCMD [\"node\", \"dist/server.js\"]\n```\n\n## Techniques\n- Use `-alpine` or `-slim` bases; run as a non-root `USER`.\n- Combine `RUN` steps and clean caches in the same layer.\n- Inspect with `docker history <image>` and `docker scout`.\n\n**Pitfall:** deleting files in a later layer does not shrink earlier layers — clean up within the same `RUN`.",
+          "resources": [
+            { "label": "Docker docs: Multi-stage builds", "url": "https://docs.docker.com/build/building/multi-stage/" },
+            { "label": "Docker docs: Building best practices", "url": "https://docs.docker.com/build/building/best-practices/" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "title": "Orchestration",
+      "description": "One container is easy; hundreds across many machines is a scheduling problem. Kubernetes automates deployment, scaling, and healing of containerized apps. This stage covers its core objects, packaging with Helm, and strategies for scaling under load.",
+      "order": 3,
+      "topics": [
+        {
+          "title": "Kubernetes core concepts (pods, deployments, services)",
+          "description": "Kubernetes is a container orchestrator that keeps your desired state running across a cluster of machines. A Pod is the smallest unit (one or more containers), a Deployment manages replicas and rollouts, and a Service gives them a stable network endpoint. You describe what you want in YAML and Kubernetes continuously reconciles reality toward it.",
+          "content": "## The building blocks\n- **Pod**: one or more tightly coupled containers sharing an IP.\n- **Deployment**: declares N replicas and handles rolling updates.\n- **Service**: stable DNS name + load balancing across matching Pods.\n\n```yaml\napiVersion: apps/v1\nkind: Deployment\nmetadata: { name: web }\nspec:\n  replicas: 3\n  selector: { matchLabels: { app: web } }\n  template:\n    metadata: { labels: { app: web } }\n    spec:\n      containers:\n        - name: web\n          image: myrepo/web:1.0\n          ports: [{ containerPort: 3000 }]\n```\n\n- Apply with `kubectl apply -f deploy.yaml`; inspect with `kubectl get pods`, `kubectl describe`, `kubectl logs`.\n\n**Pitfall:** Pods are disposable and get new IPs — never hardcode a Pod IP; always talk through a Service.",
+          "resources": [
+            { "label": "Kubernetes docs: Deployments", "url": "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/" },
+            { "label": "Kubernetes docs: Service", "url": "https://kubernetes.io/docs/concepts/services-networking/service/" }
+          ],
+          "liveSessionLink": "",
+          "assignment": {
+            "description": "Deploy a containerized app to a local cluster (minikube or kind) with a Deployment of at least 2 replicas and a Service exposing it. Submit a GitHub repo with your manifests and the kubectl commands used to verify it is running.",
+            "acceptedTypes": ["github_link"]
+          },
+          "order": 1
+        },
+        {
+          "title": "Helm basics",
+          "description": "Writing raw YAML for every environment leads to copy-paste sprawl. Helm is the package manager for Kubernetes: it templates your manifests into reusable charts and lets you override values per environment. Installing complex software becomes a single helm install command.",
+          "content": "## What Helm gives you\n- A **chart** = templated manifests + a `values.yaml` of defaults.\n- Override per environment: `helm install web ./chart -f values.prod.yaml`.\n- Manage releases: `helm upgrade`, `helm rollback`, `helm list`.\n\n```yaml\n# templates/deployment.yaml\nspec:\n  replicas: {{ .Values.replicaCount }}\n  ...\n      image: {{ .Values.image.repository }}:{{ .Values.image.tag }}\n```\n\n- Add public charts: `helm repo add bitnami https://charts.bitnami.com/bitnami`.\n\n**Pitfall:** keep secrets out of `values.yaml` in git — use `--set` at install time or a secrets manager. Always `helm upgrade` (not delete + install) to preserve release history for rollbacks.",
+          "resources": [
+            { "label": "Helm docs: Using Helm", "url": "https://helm.sh/docs/intro/using_helm/" },
+            { "label": "Helm docs: Chart template guide", "url": "https://helm.sh/docs/chart_template_guide/getting_started/" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 2
+        },
+        {
+          "title": "Scaling strategies",
+          "description": "Scaling means adding capacity to meet demand without over-paying when it is quiet. Kubernetes scales horizontally by adding Pod replicas and can do so automatically based on CPU or custom metrics. You also need resource requests/limits and a Cluster Autoscaler so nodes appear when Pods have nowhere to run.",
+          "content": "## Levers\n- **Manual**: `kubectl scale deployment web --replicas=5`.\n- **HPA (Horizontal Pod Autoscaler)**: scales replicas on metrics.\n- **Cluster Autoscaler**: adds/removes nodes for unschedulable Pods.\n\n```yaml\napiVersion: autoscaling/v2\nkind: HorizontalPodAutoscaler\nspec:\n  scaleTargetRef: { kind: Deployment, name: web }\n  minReplicas: 2\n  maxReplicas: 10\n  metrics:\n    - type: Resource\n      resource: { name: cpu, target: { type: Utilization, averageUtilization: 70 } }\n```\n\n**Pitfall:** the HPA needs the metrics-server installed and requires resource `requests` set on containers, or it has no baseline to compute utilization against.",
+          "resources": [
+            { "label": "Kubernetes docs: Horizontal Pod Autoscaling", "url": "https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/" },
+            { "label": "Kubernetes docs: Resource management for Pods", "url": "https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 3
+        }
+      ]
+    },
+    {
+      "title": "CI/CD",
+      "description": "Continuous Integration and Continuous Delivery turn every push into an automated build, test, and deploy. This stage teaches GitHub Actions pipelines, running tests in CI, wiring build-and-deploy flows, and safe release patterns like blue-green and rolling deployments.",
+      "order": 4,
+      "topics": [
+        {
+          "title": "GitHub Actions pipelines",
+          "description": "GitHub Actions runs automated workflows in response to repository events like pushes and pull requests. Workflows are YAML files in .github/workflows that define jobs, each running on a fresh virtual machine. It is the most direct way to add CI/CD to code already on GitHub.",
+          "content": "## Workflow anatomy\n```yaml\nname: CI\non:\n  push:\n    branches: [main]\n  pull_request:\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-node@v4\n        with: { node-version: 20 }\n      - run: npm ci\n      - run: npm test\n```\n\n- **Events** (`on:`) trigger **jobs**, which run **steps** in order.\n- Reuse prebuilt steps via `uses:`; run shell via `run:`.\n\n**Pitfall:** store tokens and passwords in repository **Secrets**, never in the YAML. Pin action versions (`@v4`) so a third-party update cannot silently change your pipeline.",
+          "resources": [
+            { "label": "GitHub docs: Understanding GitHub Actions", "url": "https://docs.github.com/en/actions/learn-github-actions/understanding-github-actions" },
+            { "label": "GitHub docs: Workflow syntax", "url": "https://docs.github.com/en/actions/using-workflows/workflow-syntax-for-github-actions" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 1
+        },
+        {
+          "title": "Automated testing in CI",
+          "description": "CI is only valuable if it actually catches regressions, which means running your test suite on every change. A good pipeline installs dependencies, runs unit and integration tests, and blocks merges when they fail. Caching and matrix builds keep this fast even across multiple language versions.",
+          "content": "## A test job with services and cache\n```yaml\njobs:\n  test:\n    runs-on: ubuntu-latest\n    services:\n      postgres:\n        image: postgres:16\n        env: { POSTGRES_PASSWORD: test }\n        ports: [\"5432:5432\"]\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-node@v4\n        with: { node-version: 20, cache: npm }\n      - run: npm ci\n      - run: npm test -- --coverage\n```\n\n- Use branch protection to require the check before merge.\n- A **matrix** runs the same job across versions in parallel.\n\n**Pitfall:** flaky tests erode trust in CI — quarantine and fix them rather than re-running until green. Fail fast on lint/type errors before the slow test stage.",
+          "resources": [
+            { "label": "GitHub docs: Building and testing Node.js", "url": "https://docs.github.com/en/actions/automating-builds-and-tests/building-and-testing-nodejs" },
+            { "label": "GitHub docs: About service containers", "url": "https://docs.github.com/en/actions/using-containerized-services/about-service-containers" }
+          ],
+          "liveSessionLink": "",
+          "assignment": {
+            "description": "Add a GitHub Actions workflow to a repo that installs dependencies and runs the test suite on every pull request, and configure it so failing tests block merges. Submit the GitHub repo link with the workflow file and a passing run visible in the Actions tab.",
+            "acceptedTypes": ["github_link"]
+          },
+          "order": 2
+        },
+        {
+          "title": "Build & deploy pipelines",
+          "description": "Beyond testing, a full pipeline builds a deployable artifact (like a Docker image), pushes it to a registry, and deploys it to your environment. Splitting build and deploy into separate jobs with explicit dependencies keeps the flow clear and lets you gate production behind approvals. Environment protection rules add manual sign-off where it matters.",
+          "content": "## Build image then deploy\n```yaml\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: docker/login-action@v3\n        with: { registry: ghcr.io, username: ${{ github.actor }}, password: ${{ secrets.GITHUB_TOKEN }} }\n      - uses: docker/build-push-action@v6\n        with: { push: true, tags: ghcr.io/${{ github.repository }}:${{ github.sha }} }\n  deploy:\n    needs: build\n    environment: production\n    runs-on: ubuntu-latest\n    steps:\n      - run: ./deploy.sh ${{ github.sha }}\n```\n\n- Tag images with the commit SHA for traceable, rollback-able deploys.\n- `needs:` enforces order; `environment:` adds approval gates.\n\n**Pitfall:** deploying the `latest` tag makes rollbacks ambiguous — always deploy an immutable, versioned tag.",
+          "resources": [
+            { "label": "GitHub docs: Publishing Docker images", "url": "https://docs.github.com/en/actions/publishing-packages/publishing-docker-images" },
+            { "label": "GitHub docs: Using environments for deployment", "url": "https://docs.github.com/en/actions/deployment/targeting-different-environments/using-environments-for-deployment" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 3
+        },
+        {
+          "title": "Blue-green & rolling deployments",
+          "description": "Deployment strategies control how new code replaces old without downtime. A rolling deployment swaps instances a few at a time; blue-green keeps two full environments and flips traffic instantly, enabling near-instant rollback. Choosing the right one balances risk, cost, and speed.",
+          "content": "## The main strategies\n- **Rolling**: replace Pods incrementally (Kubernetes default). Zero downtime, gradual, but old and new run together briefly.\n- **Blue-green**: run v1 (blue) and v2 (green) in parallel, switch the load balancer to green when healthy; instant rollback by switching back.\n- **Canary**: send a small % of traffic to the new version first.\n\n```yaml\nstrategy:\n  type: RollingUpdate\n  rollingUpdate:\n    maxSurge: 1\n    maxUnavailable: 0\n```\n\n**Pitfall:** rolling and blue-green both require backward-compatible database migrations, since old and new versions run at the same time. Always define readiness probes so traffic only hits Pods that are actually ready.",
+          "resources": [
+            { "label": "Kubernetes docs: Performing a rolling update", "url": "https://kubernetes.io/docs/tutorials/kubernetes-basics/update/update-intro/" },
+            { "label": "AWS docs: Blue/green deployments", "url": "https://docs.aws.amazon.com/whitepapers/latest/blue-green-deployments/welcome.html" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "title": "Cloud Platforms",
+      "description": "Cloud providers give you compute, storage, databases, and networking on demand. This stage focuses on core AWS services, managing configuration and secrets safely, wiring up domains with DNS and SSL, and using Nginx as a reverse proxy in front of your apps.",
+      "order": 5,
+      "topics": [
+        {
+          "title": "AWS core services (EC2, S3, Lambda, RDS)",
+          "description": "AWS is the largest cloud provider, and four services cover most workloads: EC2 for virtual servers, S3 for object storage, Lambda for serverless functions, and RDS for managed databases. Knowing when to reach for each is the foundation of cloud architecture. They combine so you rarely manage undifferentiated infrastructure yourself.",
+          "content": "## The core four\n- **EC2**: resizable virtual machines you fully control (choose instance type, AMI, security groups).\n- **S3**: durable object storage for files, backups, and static sites; organized into buckets.\n- **Lambda**: run code on demand with no servers to manage; pay per invocation.\n- **RDS**: managed relational DBs (Postgres, MySQL) with backups, patching, and failover handled for you.\n\n## Mental model\n- Steady long-running service → EC2 or containers.\n- Event-driven / spiky → Lambda.\n- Persistent state → RDS + S3.\n\n**Pitfall:** lock down S3 buckets and security groups — public buckets and `0.0.0.0/0` SSH rules are classic breaches. Use IAM roles, not long-lived access keys, for service-to-service access.",
+          "resources": [
+            { "label": "AWS docs: What is Amazon EC2?", "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html" },
+            { "label": "AWS docs: What is Amazon S3?", "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html" },
+            { "label": "AWS docs: What is AWS Lambda?", "url": "https://docs.aws.amazon.com/lambda/latest/dg/welcome.html" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 1
+        },
+        {
+          "title": "Environment/secrets management",
+          "description": "Applications need configuration (URLs, feature flags) and secrets (passwords, API keys) that differ per environment. The rule is to keep config in the environment, not in code, and to keep secrets out of git entirely. Dedicated secret stores add rotation, access control, and audit logging on top.",
+          "content": "## Layers of config\n- **Env vars**: 12-factor style; injected at runtime, never committed.\n- **`.env` files**: local only, and always in `.gitignore`.\n- **Secret managers**: AWS Secrets Manager / SSM Parameter Store, Vault — for shared, rotatable secrets with access policies.\n\n```bash\n# read a secret at deploy time\nexport DB_PASS=$(aws ssm get-parameter --name /app/db_pass --with-decryption --query Parameter.Value --output text)\n```\n\n**Pitfall:** a secret committed to git is compromised even after you delete it — rotate it immediately, since it lives forever in history. Grant each service only the secrets it needs (least privilege).",
+          "resources": [
+            { "label": "AWS docs: What is AWS Secrets Manager?", "url": "https://docs.aws.amazon.com/secretsmanager/latest/userguide/intro.html" },
+            { "label": "The Twelve-Factor App: Config", "url": "https://12factor.net/config" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 2
+        },
+        {
+          "title": "Domains, DNS, SSL",
+          "description": "DNS translates human-friendly domain names into the IP addresses machines route to. You configure records (A, CNAME, MX) at a registrar or DNS provider to point your domain at your servers. SSL/TLS certificates then encrypt traffic and turn http into https, which is now expected for every site.",
+          "content": "## DNS records you will use\n- **A / AAAA**: name → IPv4 / IPv6 address.\n- **CNAME**: alias one name to another (e.g. `www` → apex).\n- **MX** (mail), **TXT** (verification, SPF/DKIM).\n- Changes take time to propagate due to **TTL** caching.\n\n## SSL/TLS\n- Get free, auto-renewing certs from **Let's Encrypt** via `certbot`.\n```bash\nsudo certbot --nginx -d example.com -d www.example.com\n```\n- Managed alternative: AWS Certificate Manager (ACM) with a load balancer.\n\n**Pitfall:** forgetting to auto-renew certs causes sudden outages when they expire — certbot installs a renewal timer, so verify it runs. Redirect all http to https.",
+          "resources": [
+            { "label": "AWS docs: How Amazon Route 53 routes traffic (DNS)", "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/welcome-dns-service.html" },
+            { "label": "Let's Encrypt: Getting started", "url": "https://letsencrypt.org/getting-started/" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 3
+        },
+        {
+          "title": "Nginx as reverse proxy",
+          "description": "Nginx sits in front of your application and forwards client requests to it, adding TLS termination, load balancing, caching, and static file serving. A reverse proxy lets you expose one clean https endpoint while several app processes run on internal ports. It is the most common front door for web apps on a Linux server.",
+          "content": "## Minimal reverse proxy\n```nginx\nserver {\n    listen 80;\n    server_name example.com;\n\n    location / {\n        proxy_pass http://127.0.0.1:3000;\n        proxy_set_header Host $host;\n        proxy_set_header X-Real-IP $remote_addr;\n        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;\n    }\n}\n```\n\n- Test config with `nginx -t`, then `systemctl reload nginx`.\n- Add `upstream` blocks to load balance across several app instances.\n\n**Pitfall:** forgetting `proxy_set_header Host $host` (and the X-Forwarded headers) breaks redirects, cookies, and client-IP logging on the app behind the proxy.",
+          "resources": [
+            { "label": "Nginx docs: Beginner's Guide", "url": "https://nginx.org/en/docs/beginners_guide.html" },
+            { "label": "Nginx docs: ngx_http_proxy_module", "url": "https://nginx.org/en/docs/http/ngx_http_proxy_module.html" }
+          ],
+          "liveSessionLink": "",
+          "assignment": {
+            "description": "Set up Nginx as a reverse proxy in front of a small app, forwarding a domain (or localhost) to the app's internal port with correct proxy headers. Submit a GitHub repo containing your Nginx config plus a short writeup of how you tested it.",
+            "acceptedTypes": ["github_link", "other_link"]
+          },
+          "order": 4
+        }
+      ]
+    },
+    {
+      "title": "Observability",
+      "description": "You cannot operate what you cannot see. This stage covers structured logging, metrics and dashboards with Prometheus and Grafana, alerting on the signals that matter, and codifying your infrastructure with Terraform so it is versioned and repeatable.",
+      "order": 6,
+      "topics": [
+        {
+          "title": "Logging strategies",
+          "description": "Logs are the timeline of what your system did, and good logging is the difference between a five-minute fix and an all-night hunt. Structured logs (JSON with consistent fields) are searchable and machine-parseable, unlike free-text prints. Centralizing logs from many services into one place lets you trace a request across the whole stack.",
+          "content": "## Principles\n- Prefer **structured** logs: `{\"level\":\"error\",\"reqId\":\"abc\",\"msg\":\"db timeout\"}`.\n- Use **levels** (debug/info/warn/error) and log to **stdout** so the platform collects them.\n- Add a **correlation/request ID** to follow one request across services.\n- Ship and centralize with the ELK stack, Loki, or CloudWatch Logs.\n\n## What to log\n- Requests (method, path, status, latency), errors with stack traces, key state changes.\n\n**Pitfall:** never log secrets, tokens, or full PII — logs are widely accessible and long-lived. Set retention/rotation so log volume does not fill the disk or the bill.",
+          "resources": [
+            { "label": "The Twelve-Factor App: Logs", "url": "https://12factor.net/logs" },
+            { "label": "Grafana docs: Loki fundamentals", "url": "https://grafana.com/docs/loki/latest/get-started/" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 1
+        },
+        {
+          "title": "Monitoring with Prometheus/Grafana",
+          "description": "Metrics are numeric time-series (request rate, error rate, latency, CPU) that show system health at a glance. Prometheus scrapes and stores these metrics and lets you query them with PromQL; Grafana turns them into dashboards. Together they are the de facto open-source monitoring stack.",
+          "content": "## How it fits together\n- Apps expose a `/metrics` endpoint; **Prometheus** scrapes it on an interval and stores the series.\n- Query with **PromQL**; visualize in **Grafana**.\n\n```\n# error rate over 5m\nrate(http_requests_total{status=~\"5..\"}[5m])\n```\n\n```yaml\n# prometheus.yml scrape config\nscrape_configs:\n  - job_name: web\n    static_configs:\n      - targets: [\"web:3000\"]\n```\n\n- Track the **RED** method: Rate, Errors, Duration.\n\n**Pitfall:** high-cardinality labels (like unique user IDs) explode Prometheus memory — keep label values bounded.",
+          "resources": [
+            { "label": "Prometheus docs: Getting started", "url": "https://prometheus.io/docs/prometheus/latest/getting_started/" },
+            { "label": "Grafana docs: Get started with Grafana", "url": "https://grafana.com/docs/grafana/latest/getting-started/" }
+          ],
+          "liveSessionLink": "",
+          "assignment": {
+            "description": "Instrument a small app to expose Prometheus metrics, scrape it with Prometheus, and build a Grafana dashboard showing request rate, error rate, and latency. Submit a GitHub repo with your configs and a screenshot or exported dashboard JSON.",
+            "acceptedTypes": ["github_link", "other_link"]
+          },
+          "order": 2
+        },
+        {
+          "title": "Alerting basics",
+          "description": "Dashboards are for looking; alerts are for being told. Good alerting notifies a human only when something needs action, based on symptoms users feel rather than every internal blip. Too many alerts cause fatigue and ignored pages, so tuning thresholds is as important as writing them.",
+          "content": "## Alerting well\n- Alert on **symptoms** (high error rate, high latency, endpoint down), not raw causes.\n- Give each alert a clear severity and a runbook link.\n- Route notifications via **Alertmanager** to Slack, email, or PagerDuty.\n\n```yaml\ngroups:\n  - name: web\n    rules:\n      - alert: HighErrorRate\n        expr: rate(http_requests_total{status=~\"5..\"}[5m]) > 0.05\n        for: 10m\n        labels: { severity: page }\n```\n\n- The `for:` clause avoids paging on brief spikes.\n\n**Pitfall:** alert fatigue is real — every alert must be actionable, or people start ignoring the ones that matter. Prefer SLO-based alerting (error budget burn) over arbitrary thresholds.",
+          "resources": [
+            { "label": "Prometheus docs: Alerting rules", "url": "https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/" },
+            { "label": "Prometheus docs: Alertmanager", "url": "https://prometheus.io/docs/alerting/latest/alertmanager/" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 3
+        },
+        {
+          "title": "Infrastructure as Code (Terraform intro)",
+          "description": "Infrastructure as Code (IaC) means defining servers, networks, and cloud resources in version-controlled files instead of clicking through a console. Terraform describes desired infrastructure declaratively and computes the changes needed to reach it. This makes environments reproducible, reviewable, and easy to tear down or rebuild.",
+          "content": "## The Terraform workflow\n- Write `.tf` files describing resources declaratively.\n- `terraform init` (providers) → `terraform plan` (preview) → `terraform apply` (make it so) → `terraform destroy`.\n\n```hcl\nresource \"aws_s3_bucket\" \"assets\" {\n  bucket = \"my-app-assets-2026\"\n}\n\nresource \"aws_instance\" \"web\" {\n  ami           = \"ami-0abcd1234\"\n  instance_type = \"t3.micro\"\n}\n```\n\n- Terraform tracks reality in a **state file** — store it remotely (e.g. S3 + locking) for teams.\n\n**Pitfall:** never edit cloud resources by hand after Terraform manages them — the state drifts and the next `apply` may revert or clash. Never commit `terraform.tfstate`; it can contain secrets.",
+          "resources": [
+            { "label": "Terraform docs: What is Terraform?", "url": "https://developer.hashicorp.com/terraform/intro" },
+            { "label": "Terraform tutorial: Build infrastructure (AWS)", "url": "https://developer.hashicorp.com/terraform/tutorials/aws-get-started/aws-build" }
+          ],
+          "liveSessionLink": "",
+          "assignment": {
+            "description": "Use Terraform to provision a small piece of infrastructure (for example an S3 bucket or a single VM) from code, showing the plan and apply output. Submit a GitHub repo with your .tf files, a .gitignore excluding state, and a short writeup of what you created and destroyed.",
+            "acceptedTypes": ["github_link", "other_link"]
+          },
+          "order": 4
+        }
+      ]
+    }
+  ]
+}

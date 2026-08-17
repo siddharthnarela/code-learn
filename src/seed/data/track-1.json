@@ -1,0 +1,394 @@
+{
+  "title": "Programming Foundations & Python",
+  "description": "A ground-up path from your first line of Python to writing clean, object-oriented programs, reasoning about algorithms, and collaborating with Git and GitHub. You will build real scripts, handle files and APIs, and learn the tools professional developers use every day.",
+  "icon": "language-python",
+  "order": 1,
+  "stages": [
+    {
+      "title": "Python Core",
+      "description": "The essential building blocks of the language: variables, data types, operators, control flow, functions, and strings.",
+      "order": 1,
+      "topics": [
+        {
+          "title": "Syntax & variables",
+          "description": "Python uses indentation instead of braces to define blocks, which makes readable formatting mandatory rather than optional. Variables are created simply by assigning a value with `=`, and names are dynamically bound to objects rather than to fixed memory slots. Good naming (snake_case) and consistent 4-space indentation are conventions enforced by the community style guide, PEP 8.",
+          "content": "- Variables are just names bound to objects: `age = 30` creates the name `age`.\n- No type declarations needed; the type comes from the value.\n- Indentation defines blocks. Use 4 spaces, never mix tabs and spaces.\n- Comments start with `#`; there are no block comment delimiters.\n- Use `print()` to output and `#` for notes to yourself.\n\n```python\nname = \"Ada\"\nage = 36\nprint(f\"{name} is {age} years old\")\n```\n\nPitfall: an `IndentationError` almost always means inconsistent spacing, not a logic bug.",
+          "resources": [
+            { "label": "Python Tutorial: An Informal Introduction", "url": "https://docs.python.org/3/tutorial/introduction.html" },
+            { "label": "PEP 8 — Style Guide for Python Code", "url": "https://peps.python.org/pep-0008/" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 1
+        },
+        {
+          "title": "Data types & type casting",
+          "description": "Python's core built-in types include `int`, `float`, `str`, `bool`, and `None`, each with its own behaviour and methods. Because Python is dynamically typed, a variable can point to any type, and you often convert between types explicitly using constructors like `int()`, `float()`, and `str()`. Understanding when conversion succeeds or raises a `ValueError` is key to handling user input safely.",
+          "content": "- Check a value's type with `type(x)` or test it with `isinstance(x, int)`.\n- Cast explicitly: `int(\"42\")`, `float(\"3.14\")`, `str(100)`, `bool(0)`.\n- `input()` always returns a string, so cast before doing math.\n- `None` is its own type representing 'no value' — compare with `is None`.\n\n```python\nqty = int(input(\"How many? \"))  # cast text to a number\ntotal = qty * 9.99\nprint(f\"Total: {total:.2f}\")\n```\n\nPitfall: `int(\"3.5\")` raises `ValueError` — cast to `float` first, then `int()` to truncate.",
+          "resources": [
+            { "label": "Python Docs: Built-in Types", "url": "https://docs.python.org/3/library/stdtypes.html" },
+            { "label": "Real Python: Basic Data Types in Python", "url": "https://realpython.com/python-data-types/" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 2
+        },
+        {
+          "title": "Operators",
+          "description": "Operators let you compute and compare values: arithmetic (`+ - * / // % **`), comparison (`== != < >`), logical (`and or not`), and assignment shortcuts (`+= -=`). Python distinguishes true division `/` from floor division `//`, and comparison operators can be chained naturally like `0 < x < 10`. Logical operators short-circuit, meaning the right side may never be evaluated.",
+          "content": "- Arithmetic: `//` floor-divides, `%` gives remainder, `**` is power.\n- Comparisons return `bool`: `3 == 3` is `True`.\n- Logical: `and`, `or`, `not`. They short-circuit left to right.\n- Chained comparisons work: `if 0 <= score <= 100:`.\n- Augmented assignment: `count += 1` is shorthand for `count = count + 1`.\n\n```python\nprint(7 // 2, 7 % 2, 2 ** 5)  # 3 1 32\nlogged_in = user and user.active  # short-circuits if user is falsy\n```\n\nPitfall: `==` compares values; `is` compares identity. Use `is` only for `None`.",
+          "resources": [
+            { "label": "Python Docs: Expressions & Operators", "url": "https://docs.python.org/3/reference/expressions.html" },
+            { "label": "Real Python: Operators and Expressions", "url": "https://realpython.com/python-operators-expressions/" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 3
+        },
+        {
+          "title": "Control flow (if/else, loops)",
+          "description": "Control flow decides which code runs and how often. `if`/`elif`/`else` branch on conditions, while `for` loops iterate over sequences and `while` loops repeat until a condition changes. Keywords `break`, `continue`, and `else` on loops give fine-grained control, and `range()` generates numeric sequences for counting loops.",
+          "content": "- `if` / `elif` / `else` pick one branch based on truthiness.\n- `for item in iterable:` walks any sequence (list, string, range).\n- `while condition:` repeats until the condition is false.\n- `break` exits the loop; `continue` skips to the next iteration.\n- `range(1, 6)` yields 1,2,3,4,5 (stop is exclusive).\n\n```python\nfor n in range(1, 6):\n    if n % 2 == 0:\n        continue  # skip even numbers\n    print(n)\n```\n\nPitfall: forgetting to change the `while` condition creates an infinite loop.",
+          "resources": [
+            { "label": "Python Tutorial: More Control Flow Tools", "url": "https://docs.python.org/3/tutorial/controlflow.html" },
+            { "label": "Real Python: Conditional Statements", "url": "https://realpython.com/python-conditional-statements/" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 4
+        },
+        {
+          "title": "Functions & scope",
+          "description": "Functions package reusable logic behind a name, accept parameters, and return values with `return`. Python supports positional, keyword, and default arguments, plus `*args` and `**kwargs` for flexible signatures. Scope rules (local, enclosing, global, built-in — the LEGB rule) determine which variables a function can see, and mutable default arguments are a classic trap.",
+          "content": "- Define with `def name(params):` and hand back results using `return`.\n- Arguments can be positional or keyword; defaults make them optional.\n- Variables assigned inside a function are local by default (LEGB lookup).\n- Use `*args` / `**kwargs` to accept variable numbers of arguments.\n\n```python\ndef greet(name, greeting=\"Hello\"):\n    return f\"{greeting}, {name}!\"\n\nprint(greet(\"Sam\"))\nprint(greet(\"Sam\", greeting=\"Hi\"))\n```\n\nPitfall: never use a mutable default like `def f(items=[])`; it is shared across calls. Use `None` and create the list inside.",
+          "resources": [
+            { "label": "Python Tutorial: Defining Functions", "url": "https://docs.python.org/3/tutorial/controlflow.html#defining-functions" },
+            { "label": "Real Python: Defining Your Own Python Function", "url": "https://realpython.com/defining-your-own-python-function/" }
+          ],
+          "liveSessionLink": "",
+          "assignment": {
+            "description": "Build a command-line tip calculator as a set of small functions: one to compute the tip, one to split a bill among N people, and a `main()` that reads input and prints a formatted receipt. Submit a GitHub repository link with the script and a short README explaining how to run it.",
+            "acceptedTypes": ["github_link"]
+          },
+          "order": 5
+        },
+        {
+          "title": "String manipulation",
+          "description": "Strings are immutable sequences of characters with a rich set of methods for searching, splitting, joining, and formatting text. f-strings provide readable interpolation, while slicing lets you extract substrings by index. Because strings are immutable, methods return new strings rather than modifying the original in place.",
+          "content": "- Index and slice: `s[0]`, `s[1:4]`, `s[::-1]` (reverse).\n- Common methods: `.lower()`, `.strip()`, `.split()`, `.replace()`, `.find()`.\n- Join a list into text: `\", \".join(parts)`.\n- Format with f-strings: `f\"{value:.2f}\"` or `f\"{name!r}\"`.\n\n```python\nraw = \"  Hello, World  \"\nprint(raw.strip().lower())          # 'hello, world'\nwords = \"a,b,c\".split(\",\")          # ['a', 'b', 'c']\nprint(\"-\".join(words))              # 'a-b-c'\n```\n\nPitfall: strings are immutable, so `s.replace(...)` returns a new string; you must reassign it.",
+          "resources": [
+            { "label": "Python Docs: Text Sequence Type — str", "url": "https://docs.python.org/3/library/stdtypes.html#text-sequence-type-str" },
+            { "label": "Real Python: Python String Methods", "url": "https://realpython.com/python-strings/" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 6
+        }
+      ]
+    },
+    {
+      "title": "Python Intermediate",
+      "description": "Collections, comprehensions, files, errors, and the packaging tools that turn scripts into real projects.",
+      "order": 2,
+      "topics": [
+        {
+          "title": "Lists, tuples, dicts, sets",
+          "description": "Python's built-in collections cover most data-structuring needs: lists are ordered and mutable, tuples are ordered and immutable, dictionaries map keys to values, and sets store unique unordered items. Choosing the right one affects both correctness and performance — dict and set lookups are near-constant time, while scanning a list is linear. Each type has its own literal syntax and methods.",
+          "content": "- List `[1, 2, 3]`: ordered, mutable, allows duplicates.\n- Tuple `(1, 2, 3)`: ordered, immutable — good for fixed records.\n- Dict `{\"a\": 1}`: key/value pairs, fast lookup by key.\n- Set `{1, 2, 3}`: unique items, supports union `|` and intersection `&`.\n\n```python\nuser = {\"name\": \"Ivy\", \"roles\": [\"admin\"]}\nuser[\"active\"] = True          # add/update a key\nunique = set([1, 1, 2, 3])     # {1, 2, 3}\n```\n\nPitfall: dict/set membership (`in`) is O(1); the same check on a big list is O(n).",
+          "resources": [
+            { "label": "Python Tutorial: Data Structures", "url": "https://docs.python.org/3/tutorial/datastructures.html" },
+            { "label": "Real Python: Lists and Tuples", "url": "https://realpython.com/python-lists-tuples/" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 1
+        },
+        {
+          "title": "List/dict comprehensions",
+          "description": "Comprehensions build new lists, dicts, or sets in a single readable expression, replacing many manual loops. They combine an output expression, one or more `for` clauses, and optional `if` filters. Used well they are concise and fast; overused with nesting and heavy logic they hurt readability.",
+          "content": "- List: `[x*x for x in range(5)]` -> `[0, 1, 4, 9, 16]`.\n- With filter: `[x for x in nums if x > 0]`.\n- Dict: `{k: len(k) for k in words}`.\n- Set: `{c for c in text if c.isalpha()}`.\n\n```python\nprices = {\"pen\": 2, \"pad\": 5}\nwith_tax = {name: p * 1.1 for name, p in prices.items()}\nevens = [n for n in range(10) if n % 2 == 0]\n```\n\nPitfall: if a comprehension needs more than one condition plus nesting, a plain `for` loop is usually clearer.",
+          "resources": [
+            { "label": "Python Docs: List Comprehensions", "url": "https://docs.python.org/3/tutorial/datastructures.html#list-comprehensions" },
+            { "label": "Real Python: When to Use a List Comprehension", "url": "https://realpython.com/list-comprehension-python/" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 2
+        },
+        {
+          "title": "File I/O",
+          "description": "Reading and writing files lets programs persist data beyond a single run. The `open()` function returns a file object, and the `with` statement ensures the file is closed automatically even if an error occurs. Modes like `r`, `w`, and `a` control reading, overwriting, and appending, and text files should specify an encoding such as UTF-8.",
+          "content": "- Always use `with open(...) as f:` so the file closes automatically.\n- Modes: `r` read, `w` overwrite, `a` append, `r+` read/write.\n- Read a whole file with `f.read()` or line by line by iterating `for line in f`.\n- Write with `f.write(text)`; add `\\n` yourself for new lines.\n\n```python\nwith open(\"notes.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"first line\\n\")\n\nwith open(\"notes.txt\", encoding=\"utf-8\") as f:\n    for line in f:\n        print(line.rstrip())\n```\n\nPitfall: opening in `w` mode erases the file immediately — use `a` to append.",
+          "resources": [
+            { "label": "Python Tutorial: Reading and Writing Files", "url": "https://docs.python.org/3/tutorial/inputoutput.html#reading-and-writing-files" },
+            { "label": "Real Python: Reading and Writing Files in Python", "url": "https://realpython.com/read-write-files-python/" }
+          ],
+          "liveSessionLink": "",
+          "assignment": {
+            "description": "Write a program that reads a plain-text file, counts word frequency, and writes the top 10 most common words to a new output file. Submit a GitHub repository link containing the script, a sample input file, and instructions to run it.",
+            "acceptedTypes": ["github_link"]
+          },
+          "order": 3
+        },
+        {
+          "title": "Exception handling",
+          "description": "Exceptions signal errors at runtime, and the `try`/`except` block lets you catch and respond to them instead of crashing. You can catch specific exception types, run cleanup code in `finally`, and raise your own errors with `raise`. Handling only the exceptions you expect — rather than a bare `except` — keeps bugs visible.",
+          "content": "- Wrap risky code in `try:` and handle failures in `except SomeError:`.\n- Catch specific types (`ValueError`, `FileNotFoundError`) not bare `except`.\n- `else` runs if no error occurred; `finally` always runs (cleanup).\n- Raise your own with `raise ValueError(\"message\")`.\n\n```python\ntry:\n    n = int(input(\"Number: \"))\nexcept ValueError:\n    print(\"That was not a number.\")\nelse:\n    print(n * 2)\nfinally:\n    print(\"Done.\")\n```\n\nPitfall: a bare `except:` hides real bugs and even catches Ctrl+C — always name the exception.",
+          "resources": [
+            { "label": "Python Tutorial: Errors and Exceptions", "url": "https://docs.python.org/3/tutorial/errors.html" },
+            { "label": "Real Python: Python Exceptions", "url": "https://realpython.com/python-exceptions/" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 4
+        },
+        {
+          "title": "Modules & packages",
+          "description": "Modules are individual `.py` files and packages are directories of modules, together letting you organize code and reuse it across projects. The `import` statement pulls names into your namespace, and the standard library ships hundreds of ready-made modules like `math`, `random`, and `datetime`. Understanding how Python finds modules and the `if __name__ == \"__main__\"` guard is essential for structuring larger programs.",
+          "content": "- Import whole modules `import math` or specific names `from math import sqrt`.\n- Alias long names: `import numpy as np`.\n- A package is a folder of modules (historically with `__init__.py`).\n- Use the main guard so imported files do not auto-run:\n\n```python\ndef main():\n    print(\"running directly\")\n\nif __name__ == \"__main__\":\n    main()\n```\n\nPitfall: naming your file the same as a standard module (e.g. `random.py`) shadows it and breaks imports.",
+          "resources": [
+            { "label": "Python Tutorial: Modules", "url": "https://docs.python.org/3/tutorial/modules.html" },
+            { "label": "Real Python: Python Modules and Packages", "url": "https://realpython.com/python-modules-packages/" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 5
+        },
+        {
+          "title": "Virtual environments (venv, pip)",
+          "description": "A virtual environment is an isolated Python installation for a single project, so its dependencies never clash with other projects or the system Python. The built-in `venv` module creates one, and `pip` installs packages into it from the Python Package Index (PyPI). Recording dependencies in a `requirements.txt` file makes environments reproducible for teammates.",
+          "content": "- Create: `python -m venv .venv` then activate it.\n- Activate (macOS/Linux): `source .venv/bin/activate`; Windows: `.venv\\Scripts\\activate`.\n- Install packages: `pip install requests`.\n- Freeze dependencies: `pip freeze > requirements.txt`; reinstall with `pip install -r requirements.txt`.\n\n```bash\npython -m venv .venv\nsource .venv/bin/activate\npip install requests\n```\n\nPitfall: commit `requirements.txt`, but add `.venv/` to `.gitignore` — never commit the environment folder.",
+          "resources": [
+            { "label": "Python Docs: venv — Creation of virtual environments", "url": "https://docs.python.org/3/library/venv.html" },
+            { "label": "Real Python: Python Virtual Environments Primer", "url": "https://realpython.com/python-virtual-environments-a-primer/" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 6
+        }
+      ]
+    },
+    {
+      "title": "Python OOP & Beyond",
+      "description": "Model the world with classes, extend the language with decorators and generators, and connect your programs to APIs and the command line.",
+      "order": 3,
+      "topics": [
+        {
+          "title": "Classes & objects",
+          "description": "Classes are blueprints that bundle data (attributes) and behaviour (methods) into objects. The `__init__` method initializes each new instance, and `self` refers to the object the method is called on. Special dunder methods like `__str__` and `__repr__` let your objects integrate with Python's built-in functions.",
+          "content": "- Define with `class Name:` and initialise state in `__init__(self, ...)`.\n- `self` is the instance; instance attributes are set as `self.attr = value`.\n- Methods are functions defined inside the class that take `self` first.\n- `__str__` controls how `print(obj)` looks; `__repr__` is for debugging.\n\n```python\nclass Dog:\n    def __init__(self, name):\n        self.name = name\n    def speak(self):\n        return f\"{self.name} says woof\"\n\nrex = Dog(\"Rex\")\nprint(rex.speak())\n```\n\nPitfall: forgetting `self` in a method signature causes a `TypeError` about arguments.",
+          "resources": [
+            { "label": "Python Tutorial: Classes", "url": "https://docs.python.org/3/tutorial/classes.html" },
+            { "label": "Real Python: Object-Oriented Programming in Python", "url": "https://realpython.com/python3-object-oriented-programming/" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 1
+        },
+        {
+          "title": "Inheritance & polymorphism",
+          "description": "Inheritance lets a subclass reuse and extend a parent class's behaviour, while polymorphism means different classes can respond to the same method call in their own way. `super()` calls the parent's implementation, which is important when overriding `__init__`. Python favours duck typing: if an object has the method you need, its exact class does not matter.",
+          "content": "- Subclass with `class Cat(Animal):` to inherit attributes and methods.\n- Call the parent constructor via `super().__init__(...)`.\n- Override methods to specialise behaviour (polymorphism).\n- Duck typing: code works with any object that has the right methods.\n\n```python\nclass Animal:\n    def speak(self):\n        return \"...\"\nclass Cat(Animal):\n    def speak(self):\n        return \"meow\"\n\nfor a in [Animal(), Cat()]:\n    print(a.speak())\n```\n\nPitfall: deep inheritance chains get hard to follow — prefer composition when a class only needs another's capabilities, not its identity.",
+          "resources": [
+            { "label": "Python Tutorial: Inheritance", "url": "https://docs.python.org/3/tutorial/classes.html#inheritance" },
+            { "label": "Real Python: Inheritance and Composition", "url": "https://realpython.com/inheritance-composition-python/" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 2
+        },
+        {
+          "title": "Decorators & generators",
+          "description": "Decorators are functions that wrap other functions to add behaviour — logging, timing, access control — without changing their code, using the `@decorator` syntax. Generators use `yield` to produce values lazily one at a time, which is memory-efficient for large or infinite sequences. Both rely on the idea that functions are first-class objects in Python.",
+          "content": "- A decorator takes a function and returns a new function: apply with `@name`.\n- Use `functools.wraps` to preserve the wrapped function's metadata.\n- Generators `yield` values lazily instead of building a full list.\n- Iterate a generator with a `for` loop or `next()`.\n\n```python\ndef squares(n):\n    for i in range(n):\n        yield i * i\n\nfor s in squares(5):\n    print(s)          # 0 1 4 9 16, one at a time\n```\n\nPitfall: a generator is exhausted after one full iteration — loop again and it yields nothing.",
+          "resources": [
+            { "label": "Python Docs: Generators", "url": "https://docs.python.org/3/tutorial/classes.html#generators" },
+            { "label": "Real Python: Primer on Python Decorators", "url": "https://realpython.com/primer-on-python-decorators/" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 3
+        },
+        {
+          "title": "Working with JSON & REST APIs (requests)",
+          "description": "JSON is the standard text format for exchanging structured data over the web, and Python's `json` module converts between JSON strings and native dicts/lists. The third-party `requests` library makes HTTP calls to REST APIs simple, returning response objects you can inspect and parse. Always check the status code and handle network errors before trusting the data.",
+          "content": "- `json.loads(text)` parses JSON to a dict; `json.dumps(obj)` serialises back.\n- `requests.get(url)` returns a Response; `resp.json()` parses the body.\n- Check `resp.status_code` or call `resp.raise_for_status()`.\n- Pass query params and headers as dicts: `requests.get(url, params={...})`.\n\n```python\nimport requests\nresp = requests.get(\"https://api.github.com/users/python\")\nresp.raise_for_status()\ndata = resp.json()\nprint(data[\"public_repos\"])\n```\n\nPitfall: `requests` is not in the standard library — install it into your venv with `pip install requests`.",
+          "resources": [
+            { "label": "Requests: HTTP for Humans (official docs)", "url": "https://requests.readthedocs.io/en/latest/" },
+            { "label": "Real Python: Python's Requests Library Guide", "url": "https://realpython.com/python-requests/" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 4
+        },
+        {
+          "title": "Writing CLI scripts & automation",
+          "description": "Command-line scripts turn your Python into reusable tools that accept arguments and automate repetitive work. The standard-library `argparse` module parses flags and positional arguments and generates help text automatically. Combined with file and API skills, CLI scripts become the backbone of everyday developer automation.",
+          "content": "- Read arguments cleanly with `argparse` instead of raw `sys.argv`.\n- Define arguments, then call `parser.parse_args()` to get a namespace.\n- Add `--help` for free; argparse validates and documents your flags.\n- Wrap the logic in `main()` under the `__main__` guard.\n\n```python\nimport argparse\nparser = argparse.ArgumentParser()\nparser.add_argument(\"name\")\nparser.add_argument(\"--shout\", action=\"store_true\")\nargs = parser.parse_args()\nmsg = f\"Hello {args.name}\"\nprint(msg.upper() if args.shout else msg)\n```\n\nPitfall: hard-coding paths and inputs makes scripts brittle — take them as arguments instead.",
+          "resources": [
+            { "label": "Python Docs: argparse Tutorial", "url": "https://docs.python.org/3/howto/argparse.html" },
+            { "label": "Real Python: Command-Line Interfaces with argparse", "url": "https://realpython.com/command-line-interfaces-python-argparse/" }
+          ],
+          "liveSessionLink": "",
+          "assignment": {
+            "description": "Build a CLI weather or currency lookup tool that takes an argument via argparse, calls a free public REST API with requests, and prints a formatted result. Submit a GitHub repository link with the script, a requirements.txt, and usage instructions.",
+            "acceptedTypes": ["github_link"]
+          },
+          "order": 5
+        }
+      ]
+    },
+    {
+      "title": "DSA Foundations",
+      "description": "Reason about efficiency with Big-O and master the core data structures and algorithms that interviews and real systems rely on.",
+      "order": 4,
+      "topics": [
+        {
+          "title": "Big-O notation",
+          "description": "Big-O notation describes how an algorithm's running time or memory grows as the input size grows, ignoring constant factors. Common classes include O(1) constant, O(log n) logarithmic, O(n) linear, O(n log n), and O(n^2) quadratic. Learning to estimate an algorithm's Big-O helps you pick efficient approaches before you ever run the code.",
+          "content": "- Big-O measures growth rate, not exact time — constants are dropped.\n- O(1): array index. O(n): scanning a list. O(n^2): nested loops over the same data.\n- O(log n): halving each step (binary search). O(n log n): efficient sorts.\n- Also consider space complexity, not just time.\n\n```text\nfor i in items:            # O(n)\n    for j in items:        # O(n) inside O(n)  ->  O(n^2)\n        compare(i, j)\n```\n\nPitfall: 'faster on my machine' is not the same as better Big-O; small inputs hide scaling problems.",
+          "resources": [
+            { "label": "freeCodeCamp: Big O Notation Explained", "url": "https://www.freecodecamp.org/news/big-o-notation-why-it-matters-and-why-it-doesnt-1674cfa8a23c/" },
+            { "label": "Khan Academy: Asymptotic Notation", "url": "https://www.khanacademy.org/computing/computer-science/algorithms/asymptotic-notation/a/asymptotic-notation" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 1
+        },
+        {
+          "title": "Arrays & strings",
+          "description": "Arrays (Python lists) and strings are the most fundamental sequential data structures, storing elements in contiguous, index-accessible order. Many classic problems — reversing, finding duplicates, two-pointer scans, sliding windows — operate directly on them. Knowing which operations are cheap (index access) versus expensive (inserting at the front) is central to writing efficient code.",
+          "content": "- Index access `a[i]` is O(1); searching for a value is O(n).\n- Appending is amortised O(1); inserting/removing at the front is O(n).\n- Two-pointer technique solves many array/string problems in O(n).\n- Strings are immutable — build results in a list, then `\"\".join(...)`.\n\n```python\ndef is_palindrome(s):\n    i, j = 0, len(s) - 1\n    while i < j:\n        if s[i] != s[j]:\n            return False\n        i, j = i + 1, j - 1\n    return True\n```\n\nPitfall: repeatedly concatenating strings in a loop is O(n^2); collect parts and join once.",
+          "resources": [
+            { "label": "Python Docs: Sequence Types (list, str)", "url": "https://docs.python.org/3/library/stdtypes.html#sequence-types-list-tuple-range" },
+            { "label": "freeCodeCamp: Data Structures Handbook", "url": "https://www.freecodecamp.org/news/the-top-data-structures-you-should-know-for-your-next-coding-interview-36af0831f5e3/" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 2
+        },
+        {
+          "title": "Linked lists",
+          "description": "A linked list stores elements in nodes, each holding a value and a reference to the next node, rather than in one contiguous block. This makes insertion and deletion at a known position O(1), but random access O(n) because you must walk from the head. Understanding pointer manipulation with linked lists builds intuition that transfers to trees and graphs.",
+          "content": "- Each node holds `value` and `next`; the list keeps a reference to the head.\n- Insert/delete at a known node is O(1); indexing is O(n).\n- Classic operations: traverse, reverse, detect a cycle (fast/slow pointers).\n- Python lists are dynamic arrays, so you implement linked lists manually.\n\n```python\nclass Node:\n    def __init__(self, value, nxt=None):\n        self.value = value\n        self.next = nxt\n\nhead = Node(1, Node(2, Node(3)))\nnode = head\nwhile node:\n    print(node.value)\n    node = node.next\n```\n\nPitfall: losing the reference to the next node while reversing links drops the rest of the list.",
+          "resources": [
+            { "label": "Real Python: Linked Lists in Python", "url": "https://realpython.com/linked-lists-python/" },
+            { "label": "freeCodeCamp: Linked Lists Explained", "url": "https://www.freecodecamp.org/news/linked-lists-in-plain-english/" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 3
+        },
+        {
+          "title": "Stacks & queues",
+          "description": "Stacks and queues are ordered collections defined by how elements enter and leave: a stack is last-in-first-out (LIFO) while a queue is first-in-first-out (FIFO). Stacks power function-call handling, undo features, and expression parsing; queues drive scheduling and breadth-first traversal. In Python, a list works as a stack and `collections.deque` gives an efficient queue.",
+          "content": "- Stack (LIFO): `list.append()` to push, `list.pop()` to pop.\n- Queue (FIFO): use `collections.deque` with `append()` and `popleft()`.\n- Avoid `list.pop(0)` for queues — it is O(n); `deque.popleft()` is O(1).\n- Uses: stacks for undo/parsing, queues for scheduling/BFS.\n\n```python\nfrom collections import deque\nq = deque()\nq.append(\"a\"); q.append(\"b\")\nprint(q.popleft())   # 'a' (FIFO)\n```\n\nPitfall: using a plain list as a queue and calling `pop(0)` silently makes your code O(n) per removal.",
+          "resources": [
+            { "label": "Python Docs: collections.deque", "url": "https://docs.python.org/3/library/collections.html#collections.deque" },
+            { "label": "Real Python: How to Implement a Python Stack", "url": "https://realpython.com/how-to-implement-python-stack/" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 4
+        },
+        {
+          "title": "Recursion",
+          "description": "Recursion is when a function calls itself to solve smaller instances of the same problem, with a base case that stops the recursion. It expresses naturally divide-and-conquer algorithms, tree traversals, and problems defined in terms of themselves. Every recursive solution needs a base case and must move toward it, or it will overflow the call stack.",
+          "content": "- Every recursion needs a base case and a recursive case that shrinks input.\n- The call stack holds each pending call; too deep and you hit RecursionError.\n- Great for trees, permutations, and divide-and-conquer.\n- Many recursions can be rewritten as loops if the stack is a concern.\n\n```python\ndef factorial(n):\n    if n <= 1:            # base case\n        return 1\n    return n * factorial(n - 1)\n\nprint(factorial(5))       # 120\n```\n\nPitfall: forgetting the base case (or not moving toward it) causes infinite recursion and a crash.",
+          "resources": [
+            { "label": "Real Python: Recursion in Python", "url": "https://realpython.com/python-recursion/" },
+            { "label": "Khan Academy: Recursive Algorithms", "url": "https://www.khanacademy.org/computing/computer-science/algorithms/recursive-algorithms/a/recursion" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 5
+        },
+        {
+          "title": "Sorting & searching basics",
+          "description": "Sorting arranges data in order and searching locates elements, and the two are closely linked because sorted data enables fast binary search in O(log n). Foundational sorts like bubble, selection, and insertion sort teach the mechanics, while Python's built-in Timsort (`sorted()`) is O(n log n) and what you use in practice. Knowing the trade-offs lets you pick the right tool and reason about performance.",
+          "content": "- Linear search is O(n); binary search is O(log n) but needs sorted data.\n- Simple sorts (bubble, insertion, selection) are O(n^2) — good for learning.\n- Python's `sorted()` / `list.sort()` use Timsort, O(n log n).\n- Sort by a key: `sorted(items, key=lambda x: x.age)`.\n\n```python\ndef binary_search(arr, target):\n    lo, hi = 0, len(arr) - 1\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        if arr[mid] == target: return mid\n        if arr[mid] < target: lo = mid + 1\n        else: hi = mid - 1\n    return -1\n```\n\nPitfall: binary search on unsorted data returns wrong results — sort first.",
+          "resources": [
+            { "label": "Real Python: Sorting Algorithms in Python", "url": "https://realpython.com/sorting-algorithms-python/" },
+            { "label": "Python Docs: Sorting HOW TO", "url": "https://docs.python.org/3/howto/sorting.html" }
+          ],
+          "liveSessionLink": "",
+          "assignment": {
+            "description": "Implement bubble sort and binary search from scratch (no built-in sort for the bubble sort), then benchmark your sort against Python's sorted() on a list of 10,000 numbers and report the timings. Submit a GitHub repository link with your code and a short results note.",
+            "acceptedTypes": ["github_link"]
+          },
+          "order": 6
+        }
+      ]
+    },
+    {
+      "title": "Git & GitHub",
+      "description": "Track your work, collaborate safely on branches, review each other's code, and automate checks with the tools every software team uses.",
+      "order": 5,
+      "topics": [
+        {
+          "title": "Git basics (init, add, commit)",
+          "description": "Git is a distributed version-control system that records snapshots of your project so you can track history and undo mistakes. The core loop is edit files, stage them with `git add`, then record a snapshot with `git commit`. Understanding the three states — working directory, staging area, and repository — is the foundation for everything else in Git.",
+          "content": "- Start a repo with `git init`; check state anytime with `git status`.\n- Stage changes with `git add file` (or `git add .` for everything).\n- Record a snapshot with `git commit -m \"clear message\"`.\n- View history with `git log --oneline`.\n\n```bash\ngit init\ngit add .\ngit commit -m \"Initial commit\"\ngit log --oneline\n```\n\nPitfall: `git add` only stages a snapshot of the file as it was then — edit again and you must re-add before committing. Use a `.gitignore` to keep secrets and `.venv/` out of history.",
+          "resources": [
+            { "label": "Pro Git Book: Git Basics", "url": "https://git-scm.com/book/en/v2/Git-Basics-Recording-Changes-to-the-Repository" },
+            { "label": "GitHub Docs: Git Cheatsheet", "url": "https://docs.github.com/en/get-started/quickstart/git-cheatsheet" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 1
+        },
+        {
+          "title": "Branching & merging",
+          "description": "Branches let you develop features in isolation without disturbing the main line of work, and merging brings those changes back together. A branch is just a lightweight movable pointer to a commit, so creating and switching them is fast and cheap. The typical workflow creates a feature branch, commits to it, then merges it back into `main`.",
+          "content": "- Create and switch: `git switch -c feature-x` (or `git checkout -b`).\n- List branches with `git branch`; switch back with `git switch main`.\n- Merge a finished branch: `git merge feature-x` while on `main`.\n- A fast-forward merge just moves the pointer; a real merge makes a merge commit.\n\n```bash\ngit switch -c add-login\n# ... make commits ...\ngit switch main\ngit merge add-login\n```\n\nPitfall: committing straight to `main` for every change makes collaboration hard — branch per feature or fix.",
+          "resources": [
+            { "label": "Pro Git Book: Branching in a Nutshell", "url": "https://git-scm.com/book/en/v2/Git-Branching-Branches-in-a-Nutshell" },
+            { "label": "GitHub Docs: About Branches", "url": "https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-branches" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 2
+        },
+        {
+          "title": "Resolving conflicts",
+          "description": "A merge conflict happens when two branches change the same lines and Git cannot decide which version to keep. Git marks the conflicting region with `<<<<<<<`, `=======`, and `>>>>>>>` markers, and you edit the file to the correct final result. Resolving conflicts calmly is a normal, routine part of team collaboration.",
+          "content": "- Conflicts arise when the same lines differ between two branches.\n- Git inserts markers: `<<<<<<< HEAD`, `=======`, `>>>>>>> branch`.\n- Edit the file to the desired final state and delete all markers.\n- Then `git add` the file and `git commit` to finish the merge.\n\n```text\n<<<<<<< HEAD\nprice = 10\n=======\nprice = 12\n>>>>>>> feature\n```\n\nPitfall: leaving conflict markers in the file and committing them breaks the code — always search for `<<<<<<<` before finishing. `git merge --abort` backs out if you want to start over.",
+          "resources": [
+            { "label": "GitHub Docs: Resolving a Merge Conflict", "url": "https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/addressing-merge-conflicts/resolving-a-merge-conflict-using-the-command-line" },
+            { "label": "Pro Git Book: Basic Merge Conflicts", "url": "https://git-scm.com/book/en/v2/Git-Branching-Basic-Branching-and-Merging" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 3
+        },
+        {
+          "title": "Pull requests & code review flow",
+          "description": "A pull request (PR) proposes merging one branch into another and is the central place where teammates review, discuss, and approve changes on GitHub. Reviewers leave comments, request changes, and approve, while automated checks can gate the merge. Good PRs are small, clearly described, and focused on a single change, which makes review fast and effective.",
+          "content": "- Push your branch, then open a PR targeting `main` on GitHub.\n- Write a clear title and description of what and why.\n- Reviewers comment, request changes, or approve; you push fixes to the same branch.\n- Merge when approved and checks pass; then delete the branch.\n\n```bash\ngit push -u origin add-login\n# open the PR on github.com, request a reviewer\n```\n\nPitfall: huge PRs touching many files are hard to review well — keep each PR small and single-purpose.",
+          "resources": [
+            { "label": "GitHub Docs: About Pull Requests", "url": "https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-pull-requests" },
+            { "label": "GitHub Docs: About Pull Request Reviews", "url": "https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/about-pull-request-reviews" }
+          ],
+          "liveSessionLink": "",
+          "assignment": {
+            "description": "Fork or create a small repository, make a change on a feature branch, and open a pull request into main with a clear description; then act on at least one review comment (from a peer or instructor) and merge it. Submit the link to the merged pull request.",
+            "acceptedTypes": ["github_link", "other_link"]
+          },
+          "order": 4
+        },
+        {
+          "title": "GitHub Actions intro",
+          "description": "GitHub Actions is a built-in automation and continuous-integration platform that runs workflows in response to events like pushes and pull requests. Workflows are defined in YAML files under `.github/workflows/` and run jobs on GitHub-hosted machines. A common first use is running your tests automatically on every push so broken code is caught early.",
+          "content": "- Workflows live in `.github/workflows/*.yml` and trigger on events (`on: push`).\n- A workflow has jobs; jobs have steps that run commands or reuse actions.\n- Reuse prebuilt actions like `actions/checkout` and `actions/setup-python`.\n- Results (pass/fail) show on commits and pull requests.\n\n```yaml\non: [push]\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: python -m pytest\n```\n\nPitfall: YAML is indentation-sensitive like Python — a misaligned line will make the workflow fail to parse.",
+          "resources": [
+            { "label": "GitHub Docs: Understanding GitHub Actions", "url": "https://docs.github.com/en/actions/learn-github-actions/understanding-github-actions" },
+            { "label": "GitHub Docs: Building and Testing Python", "url": "https://docs.github.com/en/actions/automating-builds-and-tests/building-and-testing-python" }
+          ],
+          "liveSessionLink": "",
+          "assignment": null,
+          "order": 5
+        }
+      ]
+    }
+  ]
+}
