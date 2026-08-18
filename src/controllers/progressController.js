@@ -95,4 +95,36 @@ const progressSummary = asyncHandler(async (req, res) => {
   });
 });
 
-module.exports = { markComplete, markIncomplete, myProgress, progressSummary };
+// GET /api/progress/leaderboard — all learners ranked by topics completed
+const leaderboard = asyncHandler(async (req, res) => {
+  const meId = req.auth.userId.toString();
+
+  const [users, totalTopics] = await Promise.all([
+    User.find().select('name completedTopics').lean(),
+    Topic.countDocuments(),
+  ]);
+
+  const ranked = users
+    .map((u) => {
+      const completed = (u.completedTopics || []).length;
+      return {
+        id: u._id.toString(),
+        name: u.name,
+        completed,
+        pct: totalTopics ? Math.min(100, Math.round((completed / totalTopics) * 100)) : 0,
+      };
+    })
+    .sort((a, b) => b.completed - a.completed || a.name.localeCompare(b.name))
+    .map((u, i) => ({ ...u, rank: i + 1, isMe: u.id === meId }));
+
+  const me = ranked.find((u) => u.isMe) || null;
+
+  res.json({
+    total: totalTopics,
+    count: ranked.length,
+    me,
+    entries: ranked.slice(0, 100),
+  });
+});
+
+module.exports = { markComplete, markIncomplete, myProgress, progressSummary, leaderboard };
